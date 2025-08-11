@@ -21,14 +21,14 @@ function Router() {
   return (
     <Switch>
       <Route path="/auth" component={AuthPage} />
+      <Route path="/recipes" component={RecipePage} />
+      <Route path="/expressions" component={ExpressionsPage} />
+      <Route path="/travel" component={TravelPage} />
       {isLoading || !isAuthenticated ? (
         <Route path="/" component={Landing} />
       ) : (
         <>
           <Route path="/" component={Home} />
-          <Route path="/recipes" component={RecipePage} />
-          <Route path="/expressions" component={ExpressionsPage} />
-          <Route path="/travel" component={TravelPage} />
           <Route path="/boards/:category" component={BoardPage} />
           <Route path="/boards/:category/:postId" component={PostDetail} />
         </>
