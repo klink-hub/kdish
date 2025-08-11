@@ -100,21 +100,111 @@ export default function TravelPage() {
         ],
         nearbyAttractions: ['청와대 사랑채', '인사동', '북촌 한옥마을'],
         transportation: '지하철 3호선 경복궁역 5번 출구'
+      },
+      'N서울타워': {
+        name: 'N서울타워',
+        location: '서울특별시 용산구 남산공원길',
+        description: '서울의 상징적인 랜드마크로, 도심 전체를 내려다볼 수 있는 전망대입니다.',
+        rating: 4.3,
+        visitTime: '2-3시간',
+        admission: '전망대 성인 16,000원',
+        highlights: ['360도 전망대', '디지털 전망대', '사랑의 자물쇠', '야경 명소'],
+        tips: [
+          '일몰 시간에 맞춰 방문하면 낮과 밤 풍경을 모두 볼 수 있습니다.',
+          '케이블카와 버스 두 가지 방법으로 올라갈 수 있습니다.',
+          '레스토랑에서 식사하면서 야경을 감상할 수 있습니다.',
+          '맑은 날에는 한강과 강남까지 한눈에 볼 수 있습니다.'
+        ],
+        nearbyAttractions: ['명동', '남대문시장', '남산한옥마을', '국립극장'],
+        transportation: '지하철 4호선 명동역에서 남산 순환버스 이용'
+      },
+      '부산 해운대': {
+        name: '부산 해운대 해수욕장',
+        location: '부산광역시 해운대구',
+        description: '한국 최고의 해수욕장으로, 아름다운 해변과 다양한 액티비티를 즐길 수 있습니다.',
+        rating: 4.4,
+        visitTime: '반나절-하루',
+        admission: '무료',
+        highlights: ['백사장', '해수욕', '수상스포츠', '해운대 마린시티'],
+        tips: [
+          '여름철에는 매우 붐비므로 이른 시간에 방문하세요.',
+          '해변가 카페에서 바다를 보며 커피를 즐겨보세요.',
+          '일출과 일몰 모두 아름다운 곳입니다.',
+          '주변에 맛있는 해산물 요리 레스토랑이 많습니다.'
+        ],
+        nearbyAttractions: ['동백섬', '누리마루 APEC하우스', '부산 아쿠아리움', '센텀시티'],
+        transportation: '지하철 2호선 해운대역 3번 출구'
+      },
+      '제주도 성산일출봉': {
+        name: '성산일출봉',
+        location: '제주특별자치도 서귀포시 성산읍',
+        description: 'UNESCO 세계자연유산으로 지정된 화산 분화구로, 일출 명소로 유명합니다.',
+        rating: 4.7,
+        visitTime: '1-2시간',
+        admission: '성인 5,000원',
+        highlights: ['일출 전망', '화산 분화구', '해녀 공연', 'UNESCO 세계유산'],
+        tips: [
+          '일출을 보려면 새벽 5시경에 도착해야 합니다.',
+          '등반로는 잘 정비되어 있어 누구나 오를 수 있습니다.',
+          '해녀 공연은 날씨에 따라 취소될 수 있습니다.',
+          '주차장에서 정상까지 약 30분 소요됩니다.'
+        ],
+        nearbyAttractions: ['우도', '성산포항', '섭지코지', '만장굴'],
+        transportation: '제주공항에서 차로 1시간, 버스 101번 이용'
+      },
+      '경주 불국사': {
+        name: '불국사',
+        location: '경상북도 경주시 진현동',
+        description: '신라 불교 문화의 정수를 보여주는 대표적인 사찰로, UNESCO 세계문화유산입니다.',
+        rating: 4.5,
+        visitTime: '1-2시간',
+        admission: '성인 6,000원',
+        highlights: ['다보탑', '석가탑', '청운교', '대웅전'],
+        tips: [
+          '석굴암과 함께 관람하면 더욱 의미있는 여행이 됩니다.',
+          '가을 단풍철이 가장 아름답습니다.',
+          '템플스테이 프로그램도 운영하고 있습니다.',
+          '문화해설사의 설명을 들으면 더 깊이 이해할 수 있습니다.'
+        ],
+        nearbyAttractions: ['석굴암', '토함산', '경주 국립박물관', '첨성대'],
+        transportation: 'KTX 신경주역에서 버스 10-1번 이용'
       }
     };
 
-    return travels[travelName] || {
-      name: travelName,
-      location: '위치 정보',
-      description: `${travelName}에 대한 자세한 여행 정보입니다.`,
-      rating: 4.5,
-      visitTime: '1-2시간',
-      admission: '입장료 정보',
-      highlights: ['주요 명소들'],
-      tips: ['여행 팁을 제공합니다.'],
-      nearbyAttractions: ['주변 관광지'],
-      transportation: '교통 정보'
+    // 기본 여행지 정보 생성
+    const generateDefaultTravel = (name: string) => {
+      const cleanName = name.replace('촬영지', '').replace('드라마', '').replace('로케이션', '').replace('"', '').trim();
+      
+      return {
+        name: cleanName,
+        location: '서울 및 수도권',
+        description: `${cleanName}은/는 한국의 아름다운 관광명소로, 특별한 경험을 제공하는 곳입니다.`,
+        rating: 4.2,
+        visitTime: '1-2시간',
+        admission: '무료 또는 유료 (현장 확인)',
+        highlights: [
+          '아름다운 풍경',
+          '포토존',
+          '문화 체험',
+          '현지 맛집'
+        ],
+        tips: [
+          '방문 전 운영시간을 확인하세요.',
+          '대중교통 이용을 권장합니다.',
+          '날씨에 따라 풍경이 달라지니 맑은 날 방문하세요.',
+          '주변 맛집도 함께 둘러보세요.'
+        ],
+        nearbyAttractions: [
+          '주변 관광명소',
+          '전통시장',
+          '카페거리',
+          '문화시설'
+        ],
+        transportation: '지하철 및 버스 이용 가능 (세부 정보는 현장 확인)'
+      };
     };
+
+    return travels[travelName] || generateDefaultTravel(travelName);
   };
 
   const travel = searchTerm ? getTravelData(searchTerm) : null;
