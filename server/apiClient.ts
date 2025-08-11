@@ -177,6 +177,7 @@ class APIClient {
       */
 
       // Fallback to optimized local generation
+      console.log(`🔄 Using fallback generateOptimizedRecipes for menu: "${menu}"`);
       return this.generateOptimizedRecipes(menu, drama);
     } catch (error) {
       return this.generateOptimizedRecipes(menu, drama);
@@ -213,33 +214,209 @@ class APIClient {
 
   // Optimized local data generation (fallback)
   private generateOptimizedRecipes(menu: string, drama: string): any[] {
+    console.log(`🍳 Generating recipes for menu: "${menu}", drama: "${drama}"`);
+    const recipeDatabase: Record<string, any[]> = {
+      '라면': [
+        {
+          name: '신라면 끓이기',
+          type: 'instant',
+          drama: drama,
+          description: '한국의 대표 인스턴트 라면인 신라면을 맛있게 끓이는 방법입니다.',
+          difficulty: 'easy',
+          time: '5분',
+          authentic: true,
+          ingredients: ['신라면 1개', '물 550ml', '파 1대', '계란 1개']
+        },
+        {
+          name: '치즈라면',
+          type: 'fusion',
+          drama: drama,
+          description: '라면에 치즈를 넣어 더욱 부드럽고 맛있게 만든 한국식 치즈라면입니다.',
+          difficulty: 'easy',
+          time: '7분',
+          authentic: true,
+          ingredients: ['라면 1개', '슬라이스 치즈 2장', '김치', '파']
+        },
+        {
+          name: '드라마 속 라면',
+          type: 'drama-inspired',
+          drama: drama,
+          description: `"${drama}" 드라마에서 주인공들이 먹었던 그 라면을 재현해보세요.`,
+          difficulty: 'easy',
+          time: '6분',
+          authentic: true,
+          ingredients: ['라면 1개', '계란', '김', '참기름']
+        }
+      ],
+      '떡볶이': [
+        {
+          name: '전통 떡볶이',
+          type: 'traditional',
+          drama: drama,
+          description: '고추장 베이스의 전통적인 한국 떡볶이 레시피입니다.',
+          difficulty: 'medium',
+          time: '25분',
+          authentic: true,
+          ingredients: ['떡 300g', '고추장 3큰술', '설탕 1큰술', '어묵', '양파', '대파']
+        },
+        {
+          name: '로제 떡볶이',
+          type: 'modern',
+          drama: drama,
+          description: '크림과 토마토소스가 들어간 부드러운 로제 떡볶이입니다.',
+          difficulty: 'medium',
+          time: '20분',
+          authentic: true,
+          ingredients: ['떡 300g', '토마토소스', '생크림', '양파', '마늘', '베이컨']
+        },
+        {
+          name: '치즈 떡볶이',
+          type: 'popular',
+          drama: drama,
+          description: '모짜렐라 치즈가 듬뿍 들어간 인기 떡볶이 레시피입니다.',
+          difficulty: 'easy',
+          time: '15분',
+          authentic: true,
+          ingredients: ['떡 300g', '고추장', '모짜렐라 치즈', '어묵', '파']
+        }
+      ],
+      '김치찌개': [
+        {
+          name: '돼지고기 김치찌개',
+          type: 'traditional',
+          drama: drama,
+          description: '돼지고기와 잘 익은 김치로 만든 진짜 한국 김치찌개입니다.',
+          difficulty: 'medium',
+          time: '30분',
+          authentic: true,
+          ingredients: ['돼지고기 200g', '김치 300g', '두부', '양파', '마늘', '고춧가루']
+        },
+        {
+          name: '참치 김치찌개',
+          type: 'popular',
+          drama: drama,
+          description: '참치캔을 넣어 더욱 감칠맛 나는 김치찌개입니다.',
+          difficulty: 'easy',
+          time: '20분',
+          authentic: true,
+          ingredients: ['참치캔 1개', '김치 250g', '두부', '대파', '마늘']
+        },
+        {
+          name: '해물 김치찌개',
+          type: 'seafood',
+          drama: drama,
+          description: '새우, 오징어 등 해물이 들어간 시원한 김치찌개입니다.',
+          difficulty: 'medium',
+          time: '35분',
+          authentic: true,
+          ingredients: ['김치 300g', '새우', '오징어', '조개', '두부', '미나리']
+        }
+      ],
+      '비빔밥': [
+        {
+          name: '전주 비빔밥',
+          type: 'traditional',
+          drama: drama,
+          description: '전주 지역 전통 방식의 정통 비빔밥입니다.',
+          difficulty: 'hard',
+          time: '45분',
+          authentic: true,
+          ingredients: ['밥', '고사리', '도라지', '시금치', '당근', '콩나물', '고추장', '참기름']
+        },
+        {
+          name: '야채 비빔밥',
+          type: 'healthy',
+          drama: drama,
+          description: '신선한 야채들로 만든 건강한 비빔밥입니다.',
+          difficulty: 'medium',
+          time: '25분',
+          authentic: true,
+          ingredients: ['현미밥', '상추', '오이', '당근', '양배추', '참기름', '간장']
+        },
+        {
+          name: '돌솥 비빔밥',
+          type: 'restaurant-style',
+          drama: drama,
+          description: '뜨거운 돌솥에 지은 고소한 누룽지 비빔밥입니다.',
+          difficulty: 'medium',
+          time: '40분',
+          authentic: true,
+          ingredients: ['밥', '각종 나물', '계란후라이', '고추장', '참기름', '김']
+        }
+      ],
+      '불고기': [
+        {
+          name: '서울식 불고기',
+          type: 'traditional',
+          drama: drama,
+          description: '달콤한 양념에 재운 전통 서울식 불고기입니다.',
+          difficulty: 'medium',
+          time: '40분',
+          authentic: true,
+          ingredients: ['소고기 300g', '양파', '배', '간장', '설탕', '마늘', '참기름']
+        },
+        {
+          name: '언양식 불고기',
+          type: 'regional',
+          drama: drama,
+          description: '울산 언양 지역의 특색있는 불고기 요리법입니다.',
+          difficulty: 'medium',
+          time: '35분',
+          authentic: true,
+          ingredients: ['소고기', '간장', '마늘', '양파', '당근', '버섯']
+        },
+        {
+          name: '닭불고기',
+          type: 'chicken',
+          drama: drama,
+          description: '닭고기로 만든 부드럽고 담백한 불고기입니다.',
+          difficulty: 'easy',
+          time: '25분',
+          authentic: true,
+          ingredients: ['닭고기', '간장', '고추장', '마늘', '생강', '양파']
+        }
+      ]
+    };
+
+    // 메뉴에 해당하는 레시피가 있으면 반환, 없으면 기본 템플릿 사용
+    if (recipeDatabase[menu]) {
+      console.log(`✅ Found specific recipes for "${menu}"`);
+      return recipeDatabase[menu];
+    } else {
+      console.log(`⚠️ No specific recipes found for "${menu}", using default template`);
+    }
+
+    // 기본 템플릿 (새로운 메뉴의 경우)
     return [
       {
-        name: `${menu} 레시피`,
+        name: `${menu} 기본 레시피`,
         type: 'traditional',
         drama: drama,
         description: `정통 한국식 ${menu} 만드는 방법입니다.`,
+        difficulty: 'medium',
+        time: '30분',
+        authentic: true,
+        ingredients: ['주재료', '양념', '부재료']
+      },
+      {
+        name: `간편한 ${menu}`,
+        type: 'easy',
+        drama: drama,
+        description: `집에서 쉽게 만들 수 있는 ${menu} 레시피입니다.`,
         difficulty: 'easy',
         time: '20분',
-        authentic: true
+        authentic: true,
+        ingredients: ['간편 재료', '기본 양념']
       },
       {
-        name: `한국식 ${menu}`,
-        type: 'authentic',
-        drama: drama,
-        description: `전통적인 한국 스타일의 ${menu} 요리법입니다.`,
-        difficulty: 'medium',
-        time: '25분',
-        authentic: true
-      },
-      {
-        name: `드라마 속 ${menu} 만들기`,
+        name: `드라마 속 ${menu}`,
         type: 'drama-inspired',
         drama: drama,
-        description: `"${drama}" 드라마에서 영감을 받은 ${menu} 레시피입니다.`,
-        difficulty: 'easy',
-        time: '30분',
-        authentic: true
+        description: `"${drama}" 드라마에서 영감을 받은 특별한 ${menu} 레시피입니다.`,
+        difficulty: 'medium',
+        time: '35분',
+        authentic: true,
+        ingredients: ['특별한 재료', '드라마 스타일 양념']
       }
     ];
   }
