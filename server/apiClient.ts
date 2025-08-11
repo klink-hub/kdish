@@ -143,7 +143,7 @@ class APIClient {
     } catch (error) {
       console.error('Korean content search failed:', error);
       // Return fallback local data
-      return this.getFallbackSearchResults(drama, menu);
+      return await this.getFallbackSearchResults(drama, menu);
     }
   }
 
@@ -198,14 +198,27 @@ class APIClient {
     }
   }
 
-  // Search drama expressions
+  // Search drama expressions using Gemini API
   private async searchDramaExpressions(drama: string): Promise<any[]> {
     const cacheKey = generateCacheKey.expressions(drama);
     
     try {
-      // Simulate API call to Korean language database
-      // Replace with actual API: Korean Language Learning APIs, Drama subtitle APIs
-      
+      // Try Gemini AI first for authentic expressions
+      try {
+        const { generateKoreanExpressions } = await import('./gemini');
+        console.log(`🤖 Calling Gemini API for expressions in "${drama}"`);
+        
+        const aiExpressions = await generateKoreanExpressions(drama);
+        if (aiExpressions && aiExpressions.length > 0) {
+          console.log(`✅ Gemini generated ${aiExpressions.length} expressions for "${drama}"`);
+          return aiExpressions;
+        }
+      } catch (error) {
+        console.error(`❌ Gemini expressions failed for "${drama}":`, error);
+      }
+
+      // Fallback to optimized template expressions
+      console.log(`⚠️ Using fallback expressions for "${drama}"`);
       return this.generateOptimizedExpressions(drama);
     } catch (error) {
       return this.generateOptimizedExpressions(drama);
@@ -583,11 +596,25 @@ class APIClient {
     ];
   }
 
-  // AI-powered dynamic recipe generation
+  // AI-powered dynamic recipe generation using Gemini API
   private async generateAIRecipes(menu: string, drama: string): Promise<any[]> {
-    const prompt = `한국 드라마 "${drama}"에서 나오는 "${menu}" 요리에 대한 3가지 레시피를 생성하세요.`;
-    
-    // 실제 AI API 호출 대신 동적 생성 로직
+    try {
+      // Import Gemini functions dynamically
+      const { generateKoreanRecipes } = await import('./gemini');
+      
+      console.log(`🤖 Calling Gemini API for "${menu}" in "${drama}"`);
+      const aiRecipes = await generateKoreanRecipes(menu, drama);
+      
+      if (aiRecipes && aiRecipes.length > 0) {
+        console.log(`✅ Gemini generated ${aiRecipes.length} recipes for "${menu}"`);
+        return aiRecipes;
+      }
+    } catch (error) {
+      console.error(`❌ Gemini API failed for "${menu}":`, error);
+    }
+
+    // Fallback to template if Gemini fails
+    console.log(`⚠️ Using fallback template for "${menu}"`);
     const recipes = [
       {
         name: `${menu} 클래식 버전`,
@@ -765,9 +792,9 @@ class APIClient {
     ];
   }
 
-  private getFallbackSearchResults(drama: string, menu: string) {
+  private async getFallbackSearchResults(drama: string, menu: string) {
     return {
-      recipes: this.generateOptimizedRecipes(menu, drama),
+      recipes: await this.generateOptimizedRecipes(menu, drama),
       expressions: this.generateOptimizedExpressions(drama),
       travels: this.generateOptimizedTravelData(drama)
     };
