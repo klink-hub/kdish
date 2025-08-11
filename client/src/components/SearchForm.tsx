@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -60,6 +60,29 @@ export function SearchForm() {
       travels: string[];
     }
   } | null>(null);
+
+  // URL 파라미터에서 검색 상태 복원
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlDrama = urlParams.get('drama');
+    const urlMenu = urlParams.get('menu');
+    const showResults = urlParams.get('showResults') === 'true';
+
+    if (urlDrama && urlMenu) {
+      setDrama(decodeURIComponent(urlDrama));
+      setMenu(decodeURIComponent(urlMenu));
+      
+      if (showResults) {
+        // 이전 검색 결과 복원
+        const suggestions = generateSuggestions(decodeURIComponent(urlDrama), decodeURIComponent(urlMenu));
+        setSearchResults({
+          drama: decodeURIComponent(urlDrama),
+          menu: decodeURIComponent(urlMenu),
+          suggestions
+        });
+      }
+    }
+  }, []);
 
   // Streaming search using Server-Sent Events
   const handleStreamingSearch = useCallback(async (drama: string, menu: string) => {
@@ -340,7 +363,7 @@ export function SearchForm() {
                       key={index}
                       className="p-3 bg-red-50 rounded-lg text-sm hover:bg-red-100 transition-colors cursor-pointer"
                       data-testid={`streaming-recipe-${index}`}
-                      onClick={() => window.open(`/recipes?search=${encodeURIComponent(recipe.name)}`, '_blank')}
+                      onClick={() => window.open(`/recipes?search=${encodeURIComponent(recipe.name)}&drama=${encodeURIComponent(drama)}&menu=${encodeURIComponent(menu)}&hasResults=true`, '_blank')}
                     >
                       {recipe.name} - {recipe.difficulty} ({recipe.time})
                     </li>
@@ -364,7 +387,7 @@ export function SearchForm() {
                       key={index}
                       className="p-3 bg-blue-50 rounded-lg text-sm hover:bg-blue-100 transition-colors cursor-pointer"
                       data-testid={`streaming-expression-${index}`}
-                      onClick={() => window.open(`/expressions?search=${encodeURIComponent(expression.expression)}`, '_blank')}
+                      onClick={() => window.open(`/expressions?search=${encodeURIComponent(expression.expression)}&drama=${encodeURIComponent(drama)}&menu=${encodeURIComponent(menu)}&hasResults=true`, '_blank')}
                     >
                       {expression.expression} - {expression.level}
                     </li>
@@ -388,7 +411,7 @@ export function SearchForm() {
                       key={index}
                       className="p-3 bg-green-50 rounded-lg text-sm hover:bg-green-100 transition-colors cursor-pointer"
                       data-testid={`streaming-travel-${index}`}
-                      onClick={() => window.open(`/travel?search=${encodeURIComponent(travel.location)}`, '_blank')}
+                      onClick={() => window.open(`/travel?search=${encodeURIComponent(travel.location)}&drama=${encodeURIComponent(drama)}&menu=${encodeURIComponent(menu)}&hasResults=true`, '_blank')}
                     >
                       {travel.location} - {travel.type}
                     </li>
@@ -428,7 +451,7 @@ export function SearchForm() {
                       key={index}
                       className="p-3 bg-red-50 rounded-lg text-sm hover:bg-red-100 transition-colors cursor-pointer"
                       data-testid={`recipe-${index}`}
-                      onClick={() => window.open(`/recipes?search=${encodeURIComponent(recipe)}`, '_blank')}
+                      onClick={() => window.open(`/recipes?search=${encodeURIComponent(recipe)}&drama=${encodeURIComponent(searchResults.drama)}&menu=${encodeURIComponent(searchResults.menu)}&hasResults=true`, '_blank')}
                     >
                       {recipe}
                     </li>
@@ -447,7 +470,7 @@ export function SearchForm() {
                       key={index}
                       className="p-3 bg-red-50 rounded-lg text-sm hover:bg-red-100 transition-colors cursor-pointer"
                       data-testid={`expression-${index}`}
-                      onClick={() => window.open(`/expressions?search=${encodeURIComponent(expression)}`, '_blank')}
+                      onClick={() => window.open(`/expressions?search=${encodeURIComponent(expression)}&drama=${encodeURIComponent(searchResults.drama)}&menu=${encodeURIComponent(searchResults.menu)}&hasResults=true`, '_blank')}
                     >
                       {expression}
                     </li>
@@ -466,7 +489,7 @@ export function SearchForm() {
                       key={index}
                       className="p-3 bg-red-50 rounded-lg text-sm hover:bg-red-100 transition-colors cursor-pointer"
                       data-testid={`travel-${index}`}
-                      onClick={() => window.open(`/travel?search=${encodeURIComponent(travel)}`, '_blank')}
+                      onClick={() => window.open(`/travel?search=${encodeURIComponent(travel)}&drama=${encodeURIComponent(searchResults.drama)}&menu=${encodeURIComponent(searchResults.menu)}&hasResults=true`, '_blank')}
                     >
                       {travel}
                     </li>

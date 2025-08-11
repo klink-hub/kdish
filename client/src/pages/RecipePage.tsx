@@ -3,19 +3,53 @@ import { Navigation } from '@/components/Navigation';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Utensils, Clock, Users, ChefHat } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Utensils, Clock, Users, ChefHat, ArrowLeft } from 'lucide-react';
+import { useLocation } from 'wouter';
 
 export default function RecipePage() {
   const { t } = useLanguage();
+  const [, setLocation] = useLocation();
   const [searchTerm, setSearchTerm] = useState<string>('');
+  const [backParams, setBackParams] = useState<{
+    drama: string;
+    menu: string;
+    hasResults: boolean;
+  } | null>(null);
 
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const search = urlParams.get('search');
+    const drama = urlParams.get('drama');
+    const menu = urlParams.get('menu');
+    const hasResults = urlParams.get('hasResults') === 'true';
+    
     if (search) {
       setSearchTerm(decodeURIComponent(search));
     }
+    
+    if (drama && menu) {
+      setBackParams({
+        drama: decodeURIComponent(drama),
+        menu: decodeURIComponent(menu),
+        hasResults
+      });
+    }
   }, []);
+
+  const handleBackToSearch = () => {
+    if (backParams) {
+      // 검색 상태를 유지하며 홈으로 돌아가기
+      const params = new URLSearchParams({
+        drama: backParams.drama,
+        menu: backParams.menu,
+        showResults: backParams.hasResults.toString()
+      });
+      setLocation(`/?${params.toString()}`);
+    } else {
+      setLocation('/');
+    }
+  };
 
   const getRecipeData = (recipeName: string) => {
     // Check if it's a lunch box recipe search
@@ -85,6 +119,24 @@ export default function RecipePage() {
       <Navigation />
       
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        {/* Back to Search Button */}
+        {backParams && (
+          <div className="mb-6">
+            <Button
+              onClick={handleBackToSearch}
+              variant="outline"
+              className="flex items-center space-x-2 text-gray-600 hover:text-gray-800"
+              data-testid="button-back-to-search"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>검색 결과로 돌아가기</span>
+            </Button>
+            <p className="text-sm text-gray-500 mt-2">
+              검색어: "{backParams.drama}" × "{backParams.menu}"
+            </p>
+          </div>
+        )}
+        
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center text-2xl">
