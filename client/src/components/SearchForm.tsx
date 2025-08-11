@@ -12,27 +12,21 @@ import { useToast } from '@/hooks/use-toast';
 // Function to generate sample suggestions based on search terms
 function generateSuggestions(drama: string, menu: string) {
   const recipes = [
-    `${menu} 레시피 (${drama} 스타일)`,
-    `한국식 ${menu} 만들기`,
-    `${drama}에서 본 ${menu} 조리법`,
-    `전통 ${menu} 레시피`,
-    `간단한 ${menu} 만들기`
+    `${menu} 도시락`,
+    `한국식 ${menu} 도시락`,
+    `드라마 속 ${menu} 도시락 레시피`
   ];
   
   const expressions = [
-    `"${menu} 먹을래?" - ${drama}에서 자주 들을 수 있는 표현`,
-    `"정말 맛있다!" - 음식을 먹을 때 쓰는 표현`,
-    `"배고파 죽겠어" - 배가 고플 때 쓰는 표현`,
-    `"같이 밥 먹을래?" - 식사 초대 표현`,
-    `"잘 먹겠습니다" - 식사 전 인사`
+    `"${drama}" 드라마 속 표현`,
+    `${drama}에서 나온 한글 표현`,
+    `드라마 "${drama}" 명대사`
   ];
   
   const travels = [
-    `${drama} 촬영지 맛집 투어`,
-    `한국 전통 시장 탐방`,
-    `서울 맛집 거리 추천`,
-    `부산 해산물 시장`,
-    `전주 한옥마을 맛집`
+    `"${drama}" 촬영지`,
+    `${drama} 드라마 촬영 장소`,
+    `드라마 "${drama}" 로케이션`
   ];
   
   return { recipes, expressions, travels };

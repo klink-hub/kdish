@@ -18,6 +18,39 @@ export default function TravelPage() {
   }, []);
 
   const getTravelData = (travelName: string) => {
+    // Check if it's a drama filming location search
+    if (travelName.includes('촬영지') || travelName.includes('촬영 장소') || travelName.includes('로케이션')) {
+      const dramaName = travelName.replace('"', '').replace('" 촬영지', '').replace(' 드라마 촬영 장소', '').replace('드라마 "', '').replace('" 로케이션', '');
+      return {
+        name: `${dramaName} 드라마 촬영지`,
+        location: '서울 및 전국 각지',
+        description: `"${dramaName}" 드라마에서 촬영된 실제 장소들을 소개합니다. 드라마의 명장면을 직접 체험할 수 있는 특별한 여행 코스입니다.`,
+        rating: 4.7,
+        visitTime: '하루 종일',
+        admission: '장소별 상이',
+        highlights: [
+          '드라마 주요 장면 촬영지',
+          '등장인물들의 데이트 장소',
+          '인상적인 배경이 된 카페',
+          '드라마 포스터 촬영 장소'
+        ],
+        tips: [
+          '드라마를 미리 시청하고 방문하면 더욱 의미있는 여행이 됩니다.',
+          '촬영지 지도를 미리 확인하여 효율적인 동선을 계획하세요.',
+          '현지에서 드라마 OST를 들으며 분위기를 만끽해보세요.',
+          '사진 촬영 시 다른 방문객들을 배려해 주세요.'
+        ],
+        nearbyAttractions: [
+          '주변 관광 명소',
+          '드라마 테마 카페',
+          '전통 시장',
+          '문화 체험 공간'
+        ],
+        transportation: '지하철 및 버스 이용 (장소별 상이)'
+      };
+    }
+
+    // Default travel data
     const travels: Record<string, any> = {
       '경복궁': {
         name: '경복궁',
@@ -34,54 +67,6 @@ export default function TravelPage() {
         ],
         nearbyAttractions: ['청와대 사랑채', '인사동', '북촌 한옥마을'],
         transportation: '지하철 3호선 경복궁역 5번 출구'
-      },
-      '부산': {
-        name: '부산',
-        location: '부산광역시',
-        description: '대한민국 제2의 도시이자 최대 항구도시로, 해변과 산, 온천이 어우러진 매력적인 관광지입니다.',
-        rating: 4.8,
-        visitTime: '2-3일',
-        admission: '무료 (일부 관광지 유료)',
-        highlights: ['해운대 해수욕장', '감천문화마을', '자갈치 시장', '태종대'],
-        tips: [
-          '해운대는 여름철 매우 붐비니 미리 숙소를 예약하세요.',
-          '자갈치 시장에서 신선한 해산물을 맛보세요.',
-          '부산의 야경은 황령산 전망대에서 보는 것이 최고입니다.'
-        ],
-        nearbyAttractions: ['광안리 해수욕장', '동백섬', '센텀시티'],
-        transportation: 'KTX, SRT, 비행기 이용 가능'
-      },
-      '제주도': {
-        name: '제주도',
-        location: '제주특별자치도',
-        description: '한국 최남단의 섬으로, 아름다운 자연경관과 독특한 문화로 유명한 대표 관광지입니다.',
-        rating: 4.9,
-        visitTime: '3-4일',
-        admission: '무료 (일부 관광지 유료)',
-        highlights: ['한라산', '성산일출봉', '우도', '천지연폭포'],
-        tips: [
-          '렌터카 이용이 가장 편리합니다.',
-          '흑돼지와 해산물 요리를 꼭 맛보세요.',
-          '날씨 변화가 심하니 여벌 옷을 준비하세요.'
-        ],
-        nearbyAttractions: ['협재 해수욕장', '만장굴', '정방폭포'],
-        transportation: '비행기 이용 (제주국제공항)'
-      },
-      '남산타워': {
-        name: '남산타워 (N서울타워)',
-        location: '서울특별시 용산구',
-        description: '서울의 상징적인 랜드마크로, 서울 전경을 한눈에 볼 수 있는 전망대입니다.',
-        rating: 4.4,
-        visitTime: '1-2시간',
-        admission: '전망대 성인 16,000원',
-        highlights: ['서울 전망', '사랑의 자물쇠', '테디베어박물관', '레스토랑'],
-        tips: [
-          '일몰 시간에 방문하면 낮과 밤 경치를 모두 볼 수 있습니다.',
-          '케이블카를 이용하면 편리합니다.',
-          '연인들의 데이트 코스로 인기가 많습니다.'
-        ],
-        nearbyAttractions: ['남산공원', '명동', '동대문'],
-        transportation: '지하철 4호선 명동역에서 남산 순환버스 이용'
       }
     };
 

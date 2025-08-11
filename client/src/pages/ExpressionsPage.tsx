@@ -18,6 +18,31 @@ export default function ExpressionsPage() {
   }, []);
 
   const getExpressionData = (expressionName: string) => {
+    // Check if it's a drama-related expression search
+    if (expressionName.includes('드라마') && expressionName.includes('표현')) {
+      const dramaName = expressionName.replace('"', '').replace('" 드라마 속 표현', '').replace('에서 나온 한글 표현', '').replace('드라마 "', '').replace('" 명대사', '');
+      return {
+        korean: `${dramaName} 드라마 속 표현`,
+        romanization: 'drama sogui pyohyeon',
+        meaning: `Drama expressions from ${dramaName}`,
+        category: '드라마 표현',
+        level: '중급',
+        usage: `"${dramaName}" 드라마에서 자주 사용되는 한국어 표현들입니다. 일상 대화에서도 활용할 수 있습니다.`,
+        examples: [
+          { korean: '괜찮아요?', english: 'Are you okay?', romanization: 'gwaenchanayo?' },
+          { korean: '정말요?', english: 'Really?', romanization: 'jeongmallyo?' },
+          { korean: '고생하셨어요.', english: 'You worked hard.', romanization: 'gosaeng-hasyeosseoyo.' },
+          { korean: '잠깐만요.', english: 'Wait a moment.', romanization: 'jamkkanmanyo.' }
+        ],
+        relatedExpressions: [
+          '어떻게 지내세요? (eotteoke jinaeseseyo) - How are you doing?',
+          '수고하세요 (sugohaseyo) - Take care / Good work',
+          '안녕히 가세요 (annyeonghi gaseyo) - Goodbye (to someone leaving)'
+        ]
+      };
+    }
+
+    // Default expression data
     const expressions: Record<string, any> = {
       '사랑해': {
         korean: '사랑해',
@@ -31,45 +56,6 @@ export default function ExpressionsPage() {
           { korean: '정말 사랑해.', english: 'I really love you.', romanization: 'jeongmal sarang-hae.' }
         ],
         relatedExpressions: ['좋아해 (joa-hae) - I like you', '보고 싶어 (bogo sipeo) - I miss you']
-      },
-      '고마워': {
-        korean: '고마워',
-        romanization: 'gomawo',
-        meaning: 'Thank you (informal)',
-        category: '감사 표현',
-        level: '기초',
-        usage: '친구나 가까운 사람에게 고마움을 표현할 때 사용합니다.',
-        examples: [
-          { korean: '정말 고마워!', english: 'Thank you so much!', romanization: 'jeongmal gomawo!' },
-          { korean: '도와줘서 고마워.', english: 'Thank you for helping me.', romanization: 'dowajwoseo gomawo.' }
-        ],
-        relatedExpressions: ['감사해 (gamsa-hae) - Thank you', '고맙습니다 (gomapseumnida) - Thank you (formal)']
-      },
-      '화이팅': {
-        korean: '화이팅',
-        romanization: 'hwaiting',
-        meaning: 'Fighting! / You can do it!',
-        category: '응원 표현',
-        level: '기초',
-        usage: '누군가를 응원하거나 격려할 때 사용하는 표현입니다.',
-        examples: [
-          { korean: '시험 화이팅!', english: 'Good luck on your exam!', romanization: 'siheom hwaiting!' },
-          { korean: '우리 화이팅!', english: 'Let\'s go! We can do this!', romanization: 'uri hwaiting!' }
-        ],
-        relatedExpressions: ['힘내 (himnae) - Cheer up', '잘 할 수 있어 (jal hal su isseo) - You can do well']
-      },
-      '미안해': {
-        korean: '미안해',
-        romanization: 'mian-hae',
-        meaning: 'I\'m sorry (informal)',
-        category: '사과 표현',
-        level: '기초',
-        usage: '친구나 가까운 사람에게 사과할 때 사용하는 표현입니다.',
-        examples: [
-          { korean: '정말 미안해.', english: 'I\'m really sorry.', romanization: 'jeongmal mian-hae.' },
-          { korean: '늦어서 미안해.', english: 'Sorry I\'m late.', romanization: 'neujeoseo mian-hae.' }
-        ],
-        relatedExpressions: ['죄송해 (joesonghae) - I\'m sorry', '미안합니다 (mianhamnida) - I\'m sorry (formal)']
       }
     };
 

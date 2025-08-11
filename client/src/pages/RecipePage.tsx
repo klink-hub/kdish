@@ -18,7 +18,37 @@ export default function RecipePage() {
   }, []);
 
   const getRecipeData = (recipeName: string) => {
-    // Mock recipe data based on search term
+    // Check if it's a lunch box recipe search
+    if (recipeName.includes('도시락')) {
+      const baseFood = recipeName.replace(' 도시락', '').replace('한국식 ', '').replace('드라마 속 ', '').replace(' 레시피', '');
+      return {
+        name: `${baseFood} 도시락`,
+        description: `간편하게 싸 가기 좋은 ${baseFood} 도시락 레시피입니다. 영양 균형을 고려한 한국식 도시락으로, 직장이나 학교에서 맛있게 드실 수 있습니다.`,
+        time: '20분',
+        serves: '1인분',
+        difficulty: '쉬움',
+        ingredients: [
+          `${baseFood} 1인분`,
+          '밥 1공기',
+          '김 2장',
+          '당근 1/4개',
+          '오이 1/2개',
+          '계란 1개',
+          '참기름 1큰술',
+          '소금 약간'
+        ],
+        instructions: [
+          `${baseFood}를 적당한 크기로 준비합니다.`,
+          '계란을 풀어 지단을 만들어 채썰어 둡니다.',
+          '당근과 오이를 채썰어 살짝 절입니다.',
+          '밥에 참기름과 소금을 넣고 간을 맞춥니다.',
+          '도시락 용기에 밥을 담고 준비된 재료들을 예쁘게 담습니다.',
+          '김으로 마무리하여 완성합니다.'
+        ]
+      };
+    }
+
+    // Default recipe data
     const recipes: Record<string, any> = {
       '김치찌개': {
         name: '김치찌개',
@@ -33,36 +63,6 @@ export default function RecipePage() {
           '김치를 넣고 함께 볶아 김치의 맛을 낸다.',
           '물을 붓고 끓인 후 두부와 대파를 넣는다.',
           '10분 정도 끓여 완성한다.'
-        ]
-      },
-      '불고기': {
-        name: '불고기',
-        description: '달콤한 양념에 재운 소고기를 구워낸 한국의 대표 요리입니다.',
-        time: '45분 (재우는 시간 제외)',
-        serves: '3-4인분',
-        difficulty: '보통',
-        ingredients: ['소고기 500g', '양파 1개', '배 1/2개', '간장 4큰술', '설탕 2큰술', '참기름 1큰술'],
-        instructions: [
-          '소고기를 얇게 썰어 준비한다.',
-          '양파와 배를 갈아서 양념장을 만든다.',
-          '간장, 설탕, 참기름을 넣어 양념을 완성한다.',
-          '소고기를 양념에 30분 이상 재운다.',
-          '팬에 구워내어 완성한다.'
-        ]
-      },
-      '비빔밥': {
-        name: '비빔밥',
-        description: '다양한 나물과 고추장을 넣고 비벼 먹는 건강한 한식 요리입니다.',
-        time: '40분',
-        serves: '2인분',
-        difficulty: '보통',
-        ingredients: ['밥 2공기', '시금치', '콩나물', '당근', '도라지', '고추장 3큰술', '참기름 2큰술'],
-        instructions: [
-          '각종 나물을 데치거나 무쳐서 준비한다.',
-          '당근을 채썰어 볶는다.',
-          '그릇에 밥을 담고 나물들을 예쁘게 올린다.',
-          '고추장과 참기름을 넣는다.',
-          '잘 비벼서 완성한다.'
         ]
       }
     };
