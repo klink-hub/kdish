@@ -165,20 +165,32 @@ class APIClient {
         limit: 3
       };
 
-      // Try AI-powered dynamic generation first
+      // First check optimized local database (predefined Korean recipes)
+      console.log(`🔍 Checking predefined recipes for menu: "${menu}"`);
+      
+      // Check recipeDatabase directly for faster lookup
+      const predefinedRecipes = this.getKoreanRecipes(menu, drama);
+      
+      // If predefined recipes found, return them immediately
+      if (predefinedRecipes && predefinedRecipes.length > 0) {
+        console.log(`✅ Found predefined Korean recipes for "${menu}"`);
+        return predefinedRecipes;
+      }
+
+      // If no predefined recipes, try AI generation
       try {
+        console.log(`🤖 No predefined recipes found, generating AI recipes for: "${menu}"`);
         const aiRecipes = await this.generateAIRecipes(menu, drama);
         if (aiRecipes.length > 0) {
           console.log(`🤖 Generated AI recipes for menu: "${menu}"`);
           return aiRecipes;
         }
       } catch (error) {
-        console.log(`⚠️ AI generation failed for "${menu}", falling back to database`);
+        console.log(`⚠️ AI generation failed for "${menu}", using fallback`);
       }
 
-      // Fallback to optimized local generation
-      console.log(`🔄 Using fallback generateOptimizedRecipes for menu: "${menu}"`);
-      return this.generateOptimizedRecipes(menu, drama);
+      // Final fallback
+      return predefinedRecipes;
     } catch (error) {
       return this.generateOptimizedRecipes(menu, drama);
     }
@@ -212,30 +224,8 @@ class APIClient {
     }
   }
 
-  // Optimized local data generation (fallback)
-  private async generateOptimizedRecipes(menu: string, drama: string): Promise<any[]> {
-    console.log(`🍳 Generating recipes for menu: "${menu}", drama: "${drama}"`);
-    
-    // 1. 먼저 데이터베이스에서 저장된 AI 레시피 확인
-    try {
-      const { storage } = await import('./storage');
-      const savedRecipes = await storage.getAIRecipesByMenu(menu);
-      
-      if (savedRecipes.length > 0) {
-        console.log(`✅ Found ${savedRecipes.length} saved AI recipes for "${menu}"`);
-        return savedRecipes.map(recipe => ({
-          name: recipe.recipeName,
-          type: recipe.type,
-          description: recipe.description,
-          difficulty: recipe.difficulty,
-          time: recipe.time,
-          ingredients: recipe.ingredients,
-          authentic: recipe.authentic
-        }));
-      }
-    } catch (error) {
-      console.log(`⚠️ Failed to check saved recipes: ${error}`);
-    }
+  // Direct Korean recipe lookup
+  private getKoreanRecipes(menu: string, drama: string): any[] {
     const recipeDatabase: Record<string, any[]> = {
       '라면': [
         {
@@ -495,13 +485,36 @@ class APIClient {
       ]
     };
 
-    // 메뉴에 해당하는 레시피가 있으면 반환, 없으면 AI 생성 시도
-    if (recipeDatabase[menu]) {
-      console.log(`✅ Found specific recipes for "${menu}"`);
-      return recipeDatabase[menu];
-    } 
+    // Return predefined Korean recipes directly
+    return recipeDatabase[menu] || [];
+  }
+
+  // Optimized local data generation (fallback)
+  private async generateOptimizedRecipes(menu: string, drama: string): Promise<any[]> {
+    console.log(`🍳 Generating optimized recipes for menu: "${menu}", drama: "${drama}"`);
     
-    // 데이터베이스에 없는 메뉴는 AI로 동적 생성
+    // 1. 먼저 저장된 AI 레시피 확인
+    try {
+      const { storage } = await import('./storage');
+      const savedRecipes = await storage.getAIRecipesByMenu(menu);
+      
+      if (savedRecipes.length > 0) {
+        console.log(`✅ Found ${savedRecipes.length} saved AI recipes for "${menu}"`);
+        return savedRecipes.map(recipe => ({
+          name: recipe.recipeName,
+          type: recipe.type,
+          description: recipe.description,
+          difficulty: recipe.difficulty,
+          time: recipe.time,
+          ingredients: recipe.ingredients,
+          authentic: recipe.authentic
+        }));
+      }
+    } catch (error) {
+      console.log(`⚠️ Failed to check saved recipes: ${error}`);
+    }
+    
+    // 3. 저장된 AI 레시피도 없으면 새로 AI 생성
     console.log(`🤖 Generating AI recipes for new menu: "${menu}"`);
     const aiRecipes = await this.generateAIRecipes(menu, drama);
     if (aiRecipes && aiRecipes.length > 0) {

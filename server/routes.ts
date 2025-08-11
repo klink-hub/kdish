@@ -237,47 +237,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Save search to database for history tracking
       const search = await storage.saveSearch(searchData);
       
-      // 1. Check for saved AI recipes first
-      const savedRecipes = await storage.getAIRecipesByMenu(menu);
-      let recipes;
+      // 1. First check API client for built-in Korean recipes
+      console.log(`🔍 Checking for built-in Korean recipes for "${menu}"`);
+      const apiResults = await apiClient.searchKoreanContent(drama, menu);
+      let recipes = apiResults.recipes;
       
-      if (savedRecipes.length > 0) {
-        console.log(`✅ Found ${savedRecipes.length} saved AI recipes for "${menu}"`);
-        recipes = savedRecipes.map(recipe => ({
-          name: recipe.recipeName,
-          type: recipe.type,
-          description: recipe.description,
-          difficulty: recipe.difficulty,
-          time: recipe.time,
-          ingredients: recipe.ingredients,
-          authentic: recipe.authentic
-        }));
-      } else {
-        // 2. Generate new recipes using API client
-        console.log(`🤖 Generating new AI recipes for "${menu}"`);
-        const apiResults = await apiClient.searchKoreanContent(drama, menu);
-        recipes = apiResults.recipes;
+      // 2. If no built-in recipes found, check for saved AI recipes
+      if (!recipes || recipes.length === 0 || recipes[0].name.includes('클래식 버전')) {
+        const savedRecipes = await storage.getAIRecipesByMenu(menu);
         
-        // 3. Save generated recipes for future use
-        if (recipes && recipes.length > 0) {
-          try {
-            const recipesToSave = recipes.map(recipe => ({
-              menuName: menu,
-              recipeName: recipe.name,
-              type: recipe.type,
-              description: recipe.description,
-              difficulty: recipe.difficulty,
-              time: recipe.time,
-              ingredients: recipe.ingredients,
-              authentic: recipe.authentic || true
-            }));
-            
-            await storage.saveAIRecipes(recipesToSave);
-            console.log(`💾 Saved ${recipes.length} new AI recipes for "${menu}"`);
-          } catch (saveError) {
-            console.error(`⚠️ Failed to save AI recipes:`, saveError);
+        if (savedRecipes.length > 0) {
+          console.log(`✅ Found ${savedRecipes.length} saved AI recipes for "${menu}"`);
+          recipes = savedRecipes.map(recipe => ({
+            name: recipe.recipeName,
+            type: recipe.type,
+            description: recipe.description,
+            difficulty: recipe.difficulty,
+            time: recipe.time,
+            ingredients: recipe.ingredients,
+            authentic: recipe.authentic
+          }));
+        } else {
+          // 3. Save AI-generated recipes for future use (only if they were newly generated)
+          if (recipes && recipes.length > 0 && recipes[0].name.includes('클래식 버전')) {
+            try {
+              const recipesToSave = recipes.map(recipe => ({
+                menuName: menu,
+                recipeName: recipe.name,
+                type: recipe.type,
+                description: recipe.description,
+                difficulty: recipe.difficulty,
+                time: recipe.time,
+                ingredients: recipe.ingredients,
+                authentic: recipe.authentic || true
+              }));
+              
+              await storage.saveAIRecipes(recipesToSave);
+              console.log(`💾 Saved ${recipes.length} new AI recipes for "${menu}"`);
+            } catch (saveError) {
+              console.error(`⚠️ Failed to save AI recipes:`, saveError);
+            }
           }
         }
+      } else {
+        console.log(`✅ Found built-in Korean recipes for "${menu}"`);
       }
       
       // Get other content (expressions, travels) using API client
