@@ -1,0 +1,50 @@
+import { Navigation } from '@/components/Navigation';
+import { HeroSection } from '@/components/HeroSection';
+import { SearchForm } from '@/components/SearchForm';
+import { ActionCards } from '@/components/ActionCards';
+import { useLanguage } from '@/contexts/LanguageContext';
+
+export default function Landing() {
+  const { t } = useLanguage();
+
+  return (
+    <div className="min-h-screen bg-white">
+      <Navigation />
+      <HeroSection />
+      
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <SearchForm />
+        <ActionCards />
+      </main>
+
+      <footer className="bg-gray-800 text-white py-12 mt-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-3 gap-8">
+            <div>
+              <h5 className="text-lg font-bold mb-4">{t('footer.about')}</h5>
+              <p className="text-gray-300">{t('footer.description')}</p>
+            </div>
+            <div>
+              <h5 className="text-lg font-bold mb-4">{t('footer.contact')}</h5>
+              <p className="text-gray-300">support@kdrama-culture.com</p>
+            </div>
+            <div>
+              <h5 className="text-lg font-bold mb-4">{t('footer.social')}</h5>
+              <div className="flex space-x-4">
+                <a href="#" className="text-gray-300 hover:text-white transition-colors">
+                  Facebook
+                </a>
+                <a href="#" className="text-gray-300 hover:text-white transition-colors">
+                  Instagram
+                </a>
+                <a href="#" className="text-gray-300 hover:text-white transition-colors">
+                  YouTube
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
