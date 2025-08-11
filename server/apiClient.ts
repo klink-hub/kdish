@@ -375,6 +375,102 @@ class APIClient {
           authentic: true,
           ingredients: ['닭고기', '간장', '고추장', '마늘', '생강', '양파']
         }
+      ],
+      '김밥': [
+        {
+          name: '참치김밥',
+          type: 'popular',
+          drama: drama,
+          description: '참치마요네즈가 들어간 인기 김밥입니다.',
+          difficulty: 'medium',
+          time: '30분',
+          authentic: true,
+          ingredients: ['김', '밥', '참치캔', '마요네즈', '단무지', '당근', '오이', '계란']
+        },
+        {
+          name: '야채김밥',
+          type: 'healthy',
+          drama: drama,
+          description: '신선한 야채로만 만든 건강한 김밥입니다.',
+          difficulty: 'easy',
+          time: '25분',
+          authentic: true,
+          ingredients: ['김', '밥', '시금치', '당근', '단무지', '우엉', '계란지단']
+        },
+        {
+          name: '소고기김밥',
+          type: 'premium',
+          drama: drama,
+          description: '불고기가 들어간 특별한 김밥입니다.',
+          difficulty: 'medium',
+          time: '35분',
+          authentic: true,
+          ingredients: ['김', '밥', '불고기', '당근', '시금치', '단무지', '참기름']
+        }
+      ],
+      '치킨': [
+        {
+          name: '양념치킨',
+          type: 'popular',
+          drama: drama,
+          description: '달콤매콤한 양념이 일품인 한국식 양념치킨입니다.',
+          difficulty: 'medium',
+          time: '45분',
+          authentic: true,
+          ingredients: ['닭', '고추장', '간장', '설탕', '마늘', '생강', '물엿']
+        },
+        {
+          name: '후라이드치킨',
+          type: 'classic',
+          drama: drama,
+          description: '바삭하고 고소한 전통 후라이드치킨입니다.',
+          difficulty: 'medium',
+          time: '40분',
+          authentic: true,
+          ingredients: ['닭', '밀가루', '전분', '소금', '후추', '기름']
+        },
+        {
+          name: '간장치킨',
+          type: 'soy',
+          drama: drama,
+          description: '간장 베이스의 달콤한 간장치킨입니다.',
+          difficulty: 'medium',
+          time: '50분',
+          authentic: true,
+          ingredients: ['닭', '간장', '설탕', '마늘', '생강', '대파', '깨']
+        }
+      ],
+      '삼겹살': [
+        {
+          name: '구운 삼겹살',
+          type: 'grilled',
+          drama: drama,
+          description: '한국인이 가장 사랑하는 구운 삼겹살입니다.',
+          difficulty: 'easy',
+          time: '20분',
+          authentic: true,
+          ingredients: ['삼겹살', '소금', '후추', '상추', '쌈장', '마늘']
+        },
+        {
+          name: '김치삼겹살',
+          type: 'kimchi',
+          drama: drama,
+          description: '김치와 함께 볶은 김치삼겹살입니다.',
+          difficulty: 'easy',
+          time: '25분',
+          authentic: true,
+          ingredients: ['삼겹살', '김치', '양파', '대파', '고춧가루', '참기름']
+        },
+        {
+          name: '제육볶음',
+          type: 'spicy',
+          drama: drama,
+          description: '매콤달콤한 제육볶음입니다.',
+          difficulty: 'medium',
+          time: '30분',
+          authentic: true,
+          ingredients: ['돼지고기', '고추장', '간장', '설탕', '양파', '대파', '마늘']
+        }
       ]
     };
 
