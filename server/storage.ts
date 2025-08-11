@@ -3,6 +3,7 @@ import {
   posts,
   comments,
   searchHistory,
+  aiRecipes,
   type User,
   type UpsertUser,
   type Post,
@@ -11,6 +12,8 @@ import {
   type InsertComment,
   type SearchHistory,
   type InsertSearch,
+  type AIRecipe,
+  type InsertAIRecipe,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -39,6 +42,10 @@ export interface IStorage {
   // Search operations
   saveSearch(search: InsertSearch): Promise<SearchHistory>;
   getSearchHistory(userId?: string): Promise<SearchHistory[]>;
+  
+  // AI Recipe operations
+  getAIRecipesByMenu(menuName: string): Promise<AIRecipe[]>;
+  saveAIRecipes(recipes: InsertAIRecipe[]): Promise<AIRecipe[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -152,6 +159,15 @@ export class DatabaseStorage implements IStorage {
       : db.select().from(searchHistory);
     
     return await query.orderBy(desc(searchHistory.createdAt)).limit(10);
+  }
+
+  // AI Recipe operations
+  async getAIRecipesByMenu(menuName: string): Promise<AIRecipe[]> {
+    return await db.select().from(aiRecipes).where(eq(aiRecipes.menuName, menuName));
+  }
+
+  async saveAIRecipes(recipes: InsertAIRecipe[]): Promise<AIRecipe[]> {
+    return await db.insert(aiRecipes).values(recipes).returning();
   }
 }
 

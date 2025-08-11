@@ -32,6 +32,14 @@ Preferred communication style: Simple, everyday language.
   - Expressions → Drama-specific Korean phrases with difficulty levels
   - Travel → Filming location details with verification status
 
+## AI Recipe Storage & Reuse System
+- Created AI-generated recipe database table (ai_recipes) for persistent storage
+- Implemented hybrid recipe system: database lookup first, then AI generation for new menus
+- Added automatic saving of AI-generated Korean recipes to database for future reuse
+- Enhanced search performance: saved recipes load instantly, new menus generate once and store
+- All AI-generated Korean recipes are now preserved and reused across different drama searches
+- System prioritizes speed with database recipes while maintaining comprehensive coverage through AI
+
 # System Architecture
 
 ## Frontend Architecture

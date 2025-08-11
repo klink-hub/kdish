@@ -215,6 +215,27 @@ class APIClient {
   // Optimized local data generation (fallback)
   private async generateOptimizedRecipes(menu: string, drama: string): Promise<any[]> {
     console.log(`🍳 Generating recipes for menu: "${menu}", drama: "${drama}"`);
+    
+    // 1. 먼저 데이터베이스에서 저장된 AI 레시피 확인
+    try {
+      const { storage } = await import('./storage');
+      const savedRecipes = await storage.getAIRecipesByMenu(menu);
+      
+      if (savedRecipes.length > 0) {
+        console.log(`✅ Found ${savedRecipes.length} saved AI recipes for "${menu}"`);
+        return savedRecipes.map(recipe => ({
+          name: recipe.recipeName,
+          type: recipe.type,
+          description: recipe.description,
+          difficulty: recipe.difficulty,
+          time: recipe.time,
+          ingredients: recipe.ingredients,
+          authentic: recipe.authentic
+        }));
+      }
+    } catch (error) {
+      console.log(`⚠️ Failed to check saved recipes: ${error}`);
+    }
     const recipeDatabase: Record<string, any[]> = {
       '라면': [
         {
@@ -485,6 +506,29 @@ class APIClient {
     const aiRecipes = await this.generateAIRecipes(menu, drama);
     if (aiRecipes && aiRecipes.length > 0) {
       console.log(`✅ Successfully generated ${aiRecipes.length} AI recipes for "${menu}"`);
+      
+      // AI 생성 레시피를 데이터베이스에 저장
+      try {
+        console.log(`💾 Attempting to save ${aiRecipes.length} AI recipes for "${menu}"`);
+        const { storage } = await import('./storage');
+        const recipesToSave = aiRecipes.map(recipe => ({
+          menuName: menu,
+          recipeName: recipe.name,
+          type: recipe.type,
+          description: recipe.description,
+          difficulty: recipe.difficulty,
+          time: recipe.time,
+          ingredients: recipe.ingredients,
+          authentic: recipe.authentic || true
+        }));
+        
+        console.log(`💾 Saving recipes:`, recipesToSave);
+        const savedRecipes = await storage.saveAIRecipes(recipesToSave);
+        console.log(`✅ Successfully saved ${savedRecipes.length} AI recipes to database for "${menu}"`);
+      } catch (error) {
+        console.error(`❌ Failed to save AI recipes to database:`, error);
+      }
+      
       return aiRecipes;
     }
 

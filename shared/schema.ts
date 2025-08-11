@@ -7,6 +7,7 @@ import {
   varchar,
   text,
   integer,
+  boolean,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
@@ -126,6 +127,24 @@ export const registerSchema = z.object({
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
+
+// AI Generated Recipes storage table
+export const aiRecipes = pgTable("ai_recipes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  menuName: varchar("menu_name").notNull(),
+  recipeName: varchar("recipe_name").notNull(),
+  type: varchar("type").notNull(),
+  description: varchar("description", { length: 500 }),
+  difficulty: varchar("difficulty").notNull(),
+  time: varchar("time").notNull(),
+  ingredients: jsonb("ingredients"),
+  authentic: boolean("authentic").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export type AIRecipe = typeof aiRecipes.$inferSelect;
+export type InsertAIRecipe = typeof aiRecipes.$inferInsert;
 export type Post = typeof posts.$inferSelect;
 export type InsertPost = z.infer<typeof insertPostSchema>;
 export type Comment = typeof comments.$inferSelect;

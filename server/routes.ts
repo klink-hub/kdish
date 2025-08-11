@@ -232,14 +232,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const searchData = insertSearchSchema.parse(req.body);
       
+      const { drama, menu } = searchData;
+      
       // Save search to database for history tracking
       const search = await storage.saveSearch(searchData);
       
-      // Get enhanced search results from external APIs with caching
-      const searchResults = await apiClient.searchKoreanContent(
-        searchData.drama, 
-        searchData.menu
-      );
+      // 1. Check for saved AI recipes first
+      const savedRecipes = await storage.getAIRecipesByMenu(menu);
+      let recipes;
+      
+      if (savedRecipes.length > 0) {
+        console.log(`✅ Found ${savedRecipes.length} saved AI recipes for "${menu}"`);
+        recipes = savedRecipes.map(recipe => ({
+          name: recipe.recipeName,
+          type: recipe.type,
+          description: recipe.description,
+          difficulty: recipe.difficulty,
+          time: recipe.time,
+          ingredients: recipe.ingredients,
+          authentic: recipe.authentic
+        }));
+      } else {
+        // 2. Generate new recipes using API client
+        console.log(`🤖 Generating new AI recipes for "${menu}"`);
+        const apiResults = await apiClient.searchKoreanContent(drama, menu);
+        recipes = apiResults.recipes;
+        
+        // 3. Save generated recipes for future use
+        if (recipes && recipes.length > 0) {
+          try {
+            const recipesToSave = recipes.map(recipe => ({
+              menuName: menu,
+              recipeName: recipe.name,
+              type: recipe.type,
+              description: recipe.description,
+              difficulty: recipe.difficulty,
+              time: recipe.time,
+              ingredients: recipe.ingredients,
+              authentic: recipe.authentic || true
+            }));
+            
+            await storage.saveAIRecipes(recipesToSave);
+            console.log(`💾 Saved ${recipes.length} new AI recipes for "${menu}"`);
+          } catch (saveError) {
+            console.error(`⚠️ Failed to save AI recipes:`, saveError);
+          }
+        }
+      }
+      
+      // Get other content (expressions, travels) using API client
+      const [expressions, travels] = await Promise.all([
+        apiClient.searchKoreanContent(drama, menu).then(r => r.expressions),
+        apiClient.searchKoreanContent(drama, menu).then(r => r.travels)
+      ]);
+      
+      const searchResults = { recipes, expressions, travels };
       
       // Return both the saved search record and the results
       res.status(201).json({
