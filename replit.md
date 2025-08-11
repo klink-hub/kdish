@@ -6,6 +6,16 @@ This is a Korean cultural experience web application focused on K-dramas. The pl
 
 Preferred communication style: Simple, everyday language.
 
+# Recent Changes (August 11, 2025)
+
+## Authentication System Overhaul
+- Replaced Replit Auth with local email/password authentication
+- Added bcryptjs for secure password hashing
+- Created AuthPage with login/registration forms
+- Added social login UI placeholders (Google, Facebook, Twitter, Instagram)
+- Updated user schema to support multiple authentication providers
+- Modified all user-related API endpoints to work with new auth system
+
 # System Architecture
 
 ## Frontend Architecture
@@ -23,15 +33,17 @@ Preferred communication style: Simple, everyday language.
 - **File Structure**: Monorepo structure with shared schema definitions between client and server
 
 ## Authentication System
-- **Provider**: Replit's OpenID Connect (OIDC) authentication system
+- **Provider**: Local authentication with email/password + Social OAuth (planned)
 - **Session Management**: Express sessions with PostgreSQL session store using connect-pg-simple
-- **Strategy**: Passport.js with OpenID Connect strategy for secure authentication flow
-- **User Persistence**: Automatic user creation/update on successful authentication
+- **Strategy**: Passport.js with Local strategy for email/password authentication
+- **Password Security**: bcryptjs for password hashing with salt rounds
+- **User Registration**: Email validation, password requirements (minimum 6 characters)
+- **Social Login**: Planned support for Google, Facebook, Twitter, Instagram (UI ready, OAuth pending API keys)
 
 ## Data Storage
 - **Primary Database**: PostgreSQL with Neon serverless driver for scalable cloud deployment
 - **Schema Design**: 
-  - Users table for authentication and profile data
+  - Users table with email/password fields, provider tracking, and profile data
   - Posts and comments tables for bulletin board functionality
   - Search history table for tracking user searches
   - Sessions table for authentication state persistence
