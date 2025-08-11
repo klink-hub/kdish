@@ -191,9 +191,9 @@ export function SearchForm() {
       if (data.results) {
         // Use external API results
         const suggestions = {
-          recipes: data.results.recipes.map((r: any) => r.name || r.expression || r.location),
-          expressions: data.results.expressions.map((e: any) => e.name || e.expression || e.location),
-          travels: data.results.travels.map((t: any) => t.name || t.expression || t.location)
+          recipes: data.results.recipes.map((r: any) => r.name || r.title || '레시피'),
+          expressions: data.results.expressions.map((e: any) => e.expression || e.name || '표현'),
+          travels: data.results.travels.map((t: any) => t.name || t.location || '촬영지')
         };
         setSearchResults({
           drama: variables.drama,
@@ -411,9 +411,9 @@ export function SearchForm() {
                       key={index}
                       className="p-3 bg-green-50 rounded-lg text-sm hover:bg-green-100 transition-colors cursor-pointer"
                       data-testid={`streaming-travel-${index}`}
-                      onClick={() => window.open(`/travel?search=${encodeURIComponent(travel.location)}&drama=${encodeURIComponent(drama)}&menu=${encodeURIComponent(menu)}&hasResults=true`, '_blank')}
+                      onClick={() => window.open(`/travel?search=${encodeURIComponent(travel.name || travel.location)}&drama=${encodeURIComponent(drama)}&menu=${encodeURIComponent(menu)}&hasResults=true`, '_blank')}
                     >
-                      {travel.location} - {travel.type}
+                      {travel.name || travel.location} - {travel.type}
                     </li>
                   ))}
                   {streamingResults.travels.length === 0 && (
