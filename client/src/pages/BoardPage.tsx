@@ -24,7 +24,7 @@ const categoryIcons = {
 export default function BoardPage() {
   const { category } = useParams<{ category: string }>();
   const [, navigate] = useLocation();
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -93,6 +93,7 @@ export default function BoardPage() {
       title: title.trim(),
       content: content.trim(),
       category: category!,
+      authorId: user?.id || '', // This will be overridden by the server with the actual user ID
     });
   };
 

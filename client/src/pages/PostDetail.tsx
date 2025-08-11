@@ -87,6 +87,7 @@ export default function PostDetail() {
     createCommentMutation.mutate({
       content: commentContent.trim(),
       postId: postId!,
+      authorId: user?.id || '', // This will be overridden by the server with the actual user ID
     });
   };
 
