@@ -181,6 +181,7 @@ export function SearchForm() {
                       key={index}
                       className="p-3 bg-red-50 rounded-lg text-sm hover:bg-red-100 transition-colors cursor-pointer"
                       data-testid={`recipe-${index}`}
+                      onClick={() => window.open(`/recipes?search=${encodeURIComponent(recipe)}`, '_blank')}
                     >
                       {recipe}
                     </li>
@@ -199,6 +200,7 @@ export function SearchForm() {
                       key={index}
                       className="p-3 bg-red-50 rounded-lg text-sm hover:bg-red-100 transition-colors cursor-pointer"
                       data-testid={`expression-${index}`}
+                      onClick={() => window.open(`/expressions?search=${encodeURIComponent(expression)}`, '_blank')}
                     >
                       {expression}
                     </li>
@@ -217,6 +219,7 @@ export function SearchForm() {
                       key={index}
                       className="p-3 bg-red-50 rounded-lg text-sm hover:bg-red-100 transition-colors cursor-pointer"
                       data-testid={`travel-${index}`}
+                      onClick={() => window.open(`/travel?search=${encodeURIComponent(travel)}`, '_blank')}
                     >
                       {travel}
                     </li>
