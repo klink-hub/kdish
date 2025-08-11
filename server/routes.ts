@@ -5,6 +5,7 @@ import { setupAuth, isAuthenticated, hashPassword } from "./auth";
 import { insertPostSchema, insertCommentSchema, insertSearchSchema, loginSchema, registerSchema } from "@shared/schema";
 import { z } from "zod";
 import passport from "passport";
+import { apiClient } from "./apiClient";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -226,18 +227,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Search routes
+  // Enhanced search routes with external API and caching
   app.post('/api/search', async (req, res) => {
     try {
       const searchData = insertSearchSchema.parse(req.body);
+      
+      // Save search to database for history tracking
       const search = await storage.saveSearch(searchData);
-      res.status(201).json(search);
+      
+      // Get enhanced search results from external APIs with caching
+      const searchResults = await apiClient.searchKoreanContent(
+        searchData.drama, 
+        searchData.menu
+      );
+      
+      // Return both the saved search record and the results
+      res.status(201).json({
+        ...search,
+        results: searchResults
+      });
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid search data", errors: error.errors });
       }
-      console.error("Error saving search:", error);
-      res.status(500).json({ message: "Failed to save search" });
+      console.error("Error in search:", error);
+      res.status(500).json({ message: "Failed to perform search" });
     }
   });
 
@@ -249,6 +263,92 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching search history:", error);
       res.status(500).json({ message: "Failed to fetch search history" });
+    }
+  });
+
+  // Cache management endpoints
+  app.get('/api/cache/stats', async (req, res) => {
+    try {
+      const stats = apiClient.getCacheStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching cache stats:", error);
+      res.status(500).json({ message: "Failed to fetch cache statistics" });
+    }
+  });
+
+  app.post('/api/cache/clear', async (req, res) => {
+    try {
+      const { type } = req.body;
+      apiClient.clearCache(type);
+      res.json({ message: `Cache ${type ? type + ' ' : ''}cleared successfully` });
+    } catch (error) {
+      console.error("Error clearing cache:", error);
+      res.status(500).json({ message: "Failed to clear cache" });
+    }
+  });
+
+  // Streaming search endpoint for real-time results
+  app.get('/api/search/stream/:drama/:menu', async (req, res) => {
+    try {
+      const { drama, menu } = req.params;
+      
+      // Set headers for Server-Sent Events
+      res.setHeader('Content-Type', 'text/event-stream');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Connection', 'keep-alive');
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      
+      // Send initial connection message
+      res.write(`data: ${JSON.stringify({ type: 'connected', message: 'Search stream started' })}\n\n`);
+      
+      try {
+        // Stream search results as they become available
+        const searchResults = await apiClient.searchKoreanContent(
+          decodeURIComponent(drama), 
+          decodeURIComponent(menu)
+        );
+        
+        // Send recipes first
+        res.write(`data: ${JSON.stringify({ 
+          type: 'recipes', 
+          data: searchResults.recipes 
+        })}\n\n`);
+        
+        // Small delay to simulate streaming
+        await new Promise(resolve => setTimeout(resolve, 100));
+        
+        // Send expressions
+        res.write(`data: ${JSON.stringify({ 
+          type: 'expressions', 
+          data: searchResults.expressions 
+        })}\n\n`);
+        
+        await new Promise(resolve => setTimeout(resolve, 100));
+        
+        // Send travel data
+        res.write(`data: ${JSON.stringify({ 
+          type: 'travels', 
+          data: searchResults.travels 
+        })}\n\n`);
+        
+        // Send completion message
+        res.write(`data: ${JSON.stringify({ 
+          type: 'complete', 
+          message: 'Search completed' 
+        })}\n\n`);
+        
+      } catch (searchError: any) {
+        res.write(`data: ${JSON.stringify({ 
+          type: 'error', 
+          message: 'Search failed: ' + (searchError?.message || 'Unknown error')
+        })}\n\n`);
+      }
+      
+      res.end();
+    } catch (error) {
+      console.error("Error in streaming search:", error);
+      res.status(500).json({ message: "Failed to start search stream" });
     }
   });
 

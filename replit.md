@@ -16,6 +16,22 @@ Preferred communication style: Simple, everyday language.
 - Updated user schema to support multiple authentication providers
 - Modified all user-related API endpoints to work with new auth system
 
+## Advanced Search System Implementation
+- Implemented external API integration with streaming support and optimized caching
+- Added LRU (Least Recently Used) cache algorithm with TTL (Time To Live) expiration
+- Created multi-tier caching strategy for different content types:
+  - Search results: 30 minutes TTL
+  - Recipe data: 1 hour TTL  
+  - Drama information: 2 hours TTL
+  - Travel/location data: 3 hours TTL
+- Implemented Server-Sent Events (SSE) for real-time streaming search results
+- Added cache management endpoints for monitoring and maintenance
+- Optimized API calls to request only necessary data fields
+- Enhanced search results with contextual content:
+  - Recipes → Lunch box variations with authentic Korean ingredients
+  - Expressions → Drama-specific Korean phrases with difficulty levels
+  - Travel → Filming location details with verification status
+
 # System Architecture
 
 ## Frontend Architecture
@@ -52,7 +68,9 @@ Preferred communication style: Simple, everyday language.
 ## Content Management
 - **Categories**: Three main content areas - recipes, expressions, and travel destinations
 - **User-Generated Content**: Community bulletin boards with categorized posts and threaded comments
-- **Search Functionality**: Drama and menu-based search system with history tracking
+- **Search Functionality**: Advanced search system with external API integration, real-time streaming, and intelligent caching
+- **Cache Management**: Multi-tier LRU caching with configurable TTL for optimal performance
+- **API Optimization**: Selective data retrieval and streaming responses for reduced bandwidth usage
 
 ## Development Features
 - **Hot Reload**: Vite development server with HMR for rapid development

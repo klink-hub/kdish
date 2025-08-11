@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Search } from 'lucide-react';
+import { Search, Zap, Database } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
@@ -37,6 +37,20 @@ export function SearchForm() {
   const { toast } = useToast();
   const [drama, setDrama] = useState('');
   const [menu, setMenu] = useState('');
+  const [useStreaming, setUseStreaming] = useState(false);
+  const [streamingResults, setStreamingResults] = useState<{
+    recipes: any[];
+    expressions: any[];
+    travels: any[];
+    isStreaming: boolean;
+    isComplete: boolean;
+  }>({
+    recipes: [],
+    expressions: [],
+    travels: [],
+    isStreaming: false,
+    isComplete: false
+  });
   const [searchResults, setSearchResults] = useState<{
     drama: string;
     menu: string;
@@ -46,6 +60,99 @@ export function SearchForm() {
       travels: string[];
     }
   } | null>(null);
+
+  // Streaming search using Server-Sent Events
+  const handleStreamingSearch = useCallback(async (drama: string, menu: string) => {
+    setStreamingResults({
+      recipes: [],
+      expressions: [],
+      travels: [],
+      isStreaming: true,
+      isComplete: false
+    });
+
+    try {
+      const eventSource = new EventSource(
+        `/api/search/stream/${encodeURIComponent(drama)}/${encodeURIComponent(menu)}`
+      );
+
+      eventSource.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          
+          switch (data.type) {
+            case 'connected':
+              toast({
+                title: '실시간 검색 시작',
+                description: '스트리밍 검색이 시작되었습니다.',
+              });
+              break;
+              
+            case 'recipes':
+              setStreamingResults(prev => ({
+                ...prev,
+                recipes: data.data
+              }));
+              break;
+              
+            case 'expressions':
+              setStreamingResults(prev => ({
+                ...prev,
+                expressions: data.data
+              }));
+              break;
+              
+            case 'travels':
+              setStreamingResults(prev => ({
+                ...prev,
+                travels: data.data
+              }));
+              break;
+              
+            case 'complete':
+              setStreamingResults(prev => ({
+                ...prev,
+                isStreaming: false,
+                isComplete: true
+              }));
+              toast({
+                title: '검색 완료',
+                description: '스트리밍 검색이 완료되었습니다.',
+              });
+              eventSource.close();
+              break;
+              
+            case 'error':
+              throw new Error(data.message);
+          }
+        } catch (error) {
+          console.error('Error parsing stream data:', error);
+        }
+      };
+
+      eventSource.onerror = (error) => {
+        console.error('Streaming error:', error);
+        setStreamingResults(prev => ({
+          ...prev,
+          isStreaming: false,
+          isComplete: false
+        }));
+        eventSource.close();
+        toast({
+          title: t('error'),
+          description: '스트리밍 검색 중 오류가 발생했습니다.',
+          variant: 'destructive',
+        });
+      };
+    } catch (error) {
+      console.error('Failed to start streaming search:', error);
+      toast({
+        title: t('error'),
+        description: '스트리밍 검색을 시작할 수 없습니다.',
+        variant: 'destructive',
+      });
+    }
+  }, [toast, t]);
 
   const searchMutation = useMutation({
     mutationFn: async (data: { drama: string; menu: string; userId?: string }) => {
@@ -57,13 +164,28 @@ export function SearchForm() {
         description: `${variables.drama} - ${variables.menu}`,
       });
       
-      // Generate sample suggestions based on the search
-      const suggestions = generateSuggestions(variables.drama, variables.menu);
-      setSearchResults({
-        drama: variables.drama,
-        menu: variables.menu,
-        suggestions
-      });
+      // Check if the response includes enhanced results from external APIs
+      if (data.results) {
+        // Use external API results
+        const suggestions = {
+          recipes: data.results.recipes.map((r: any) => r.name || r.expression || r.location),
+          expressions: data.results.expressions.map((e: any) => e.name || e.expression || e.location),
+          travels: data.results.travels.map((t: any) => t.name || t.expression || t.location)
+        };
+        setSearchResults({
+          drama: variables.drama,
+          menu: variables.menu,
+          suggestions
+        });
+      } else {
+        // Fallback to local generation
+        const suggestions = generateSuggestions(variables.drama, variables.menu);
+        setSearchResults({
+          drama: variables.drama,
+          menu: variables.menu,
+          suggestions
+        });
+      }
     },
     onError: (error) => {
       console.error('Search failed:', error);
@@ -86,7 +208,11 @@ export function SearchForm() {
       return;
     }
 
-    searchMutation.mutate({ drama: drama.trim(), menu: menu.trim() });
+    if (useStreaming) {
+      handleStreamingSearch(drama.trim(), menu.trim());
+    } else {
+      searchMutation.mutate({ drama: drama.trim(), menu: menu.trim() });
+    }
   };
 
   return (
@@ -138,19 +264,146 @@ export function SearchForm() {
                 />
               </div>
               
-              <Button
-                type="submit"
-                disabled={searchMutation.isPending}
-                className="w-full bg-red-600 text-white hover:bg-red-700 py-3"
-                data-testid="button-search"
-              >
-                <Search className="w-4 h-4 mr-2" />
-                {searchMutation.isPending ? t('loading') : t('form.searchButton')}
-              </Button>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="text-sm font-medium text-gray-700">
+                    검색 방식 선택
+                  </label>
+                  <div className="flex items-center space-x-4">
+                    <button
+                      type="button"
+                      onClick={() => setUseStreaming(false)}
+                      className={`flex items-center space-x-2 px-3 py-1 rounded text-sm ${
+                        !useStreaming 
+                          ? 'bg-blue-100 text-blue-700 border border-blue-300' 
+                          : 'text-gray-600 hover:text-blue-600'
+                      }`}
+                      data-testid="button-standard-search"
+                    >
+                      <Database className="h-4 w-4" />
+                      <span>일반 검색</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setUseStreaming(true)}
+                      className={`flex items-center space-x-2 px-3 py-1 rounded text-sm ${
+                        useStreaming 
+                          ? 'bg-green-100 text-green-700 border border-green-300' 
+                          : 'text-gray-600 hover:text-green-600'
+                      }`}
+                      data-testid="button-streaming-search"
+                    >
+                      <Zap className="h-4 w-4" />
+                      <span>실시간 스트리밍</span>
+                    </button>
+                  </div>
+                </div>
+                
+                <Button 
+                  type="submit" 
+                  className="w-full bg-red-600 hover:bg-red-700 text-white py-3"
+                  disabled={searchMutation.isPending || streamingResults.isStreaming}
+                  data-testid="button-search"
+                >
+                  <Search className="mr-2 h-4 w-4" />
+                  {searchMutation.isPending || streamingResults.isStreaming 
+                    ? t('loading') 
+                    : useStreaming 
+                      ? '실시간 검색 시작' 
+                      : t('form.searchButton')}
+                </Button>
+              </div>
             </form>
           </div>
         </CardContent>
       </Card>
+      
+      {/* Streaming Results Display */}
+      {streamingResults.isStreaming && (
+        <Card className="mt-8 shadow-lg border-gray-100">
+          <CardHeader>
+            <CardTitle className="text-xl font-bold text-gray-800 flex items-center">
+              <Zap className="w-5 h-5 mr-2 text-green-600" />
+              실시간 검색 진행 중...
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid md:grid-cols-3 gap-6">
+              <div className="space-y-4">
+                <h4 className="text-lg font-semibold text-red-600 flex items-center">
+                  <Search className="w-4 h-4 mr-2" />
+                  도시락 레시피 ({streamingResults.recipes.length})
+                </h4>
+                <ul className="space-y-2">
+                  {streamingResults.recipes.map((recipe, index) => (
+                    <li 
+                      key={index}
+                      className="p-3 bg-red-50 rounded-lg text-sm hover:bg-red-100 transition-colors cursor-pointer"
+                      data-testid={`streaming-recipe-${index}`}
+                      onClick={() => window.open(`/recipes?search=${encodeURIComponent(recipe.name)}`, '_blank')}
+                    >
+                      {recipe.name} - {recipe.difficulty} ({recipe.time})
+                    </li>
+                  ))}
+                  {streamingResults.recipes.length === 0 && (
+                    <li className="p-3 bg-gray-50 rounded-lg text-sm text-gray-500">
+                      레시피 로딩 중...
+                    </li>
+                  )}
+                </ul>
+              </div>
+              
+              <div className="space-y-4">
+                <h4 className="text-lg font-semibold text-red-600 flex items-center">
+                  <Search className="w-4 h-4 mr-2" />
+                  드라마 표현 ({streamingResults.expressions.length})
+                </h4>
+                <ul className="space-y-2">
+                  {streamingResults.expressions.map((expression, index) => (
+                    <li 
+                      key={index}
+                      className="p-3 bg-blue-50 rounded-lg text-sm hover:bg-blue-100 transition-colors cursor-pointer"
+                      data-testid={`streaming-expression-${index}`}
+                      onClick={() => window.open(`/expressions?search=${encodeURIComponent(expression.expression)}`, '_blank')}
+                    >
+                      {expression.expression} - {expression.level}
+                    </li>
+                  ))}
+                  {streamingResults.expressions.length === 0 && (
+                    <li className="p-3 bg-gray-50 rounded-lg text-sm text-gray-500">
+                      표현 로딩 중...
+                    </li>
+                  )}
+                </ul>
+              </div>
+              
+              <div className="space-y-4">
+                <h4 className="text-lg font-semibold text-red-600 flex items-center">
+                  <Search className="w-4 h-4 mr-2" />
+                  촬영지 ({streamingResults.travels.length})
+                </h4>
+                <ul className="space-y-2">
+                  {streamingResults.travels.map((travel, index) => (
+                    <li 
+                      key={index}
+                      className="p-3 bg-green-50 rounded-lg text-sm hover:bg-green-100 transition-colors cursor-pointer"
+                      data-testid={`streaming-travel-${index}`}
+                      onClick={() => window.open(`/travel?search=${encodeURIComponent(travel.location)}`, '_blank')}
+                    >
+                      {travel.location} - {travel.type}
+                    </li>
+                  ))}
+                  {streamingResults.travels.length === 0 && (
+                    <li className="p-3 bg-gray-50 rounded-lg text-sm text-gray-500">
+                      여행지 로딩 중...
+                    </li>
+                  )}
+                </ul>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
       
       {searchResults && (
         <Card className="mt-8 shadow-lg border-gray-100">
