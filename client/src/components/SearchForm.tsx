@@ -12,9 +12,9 @@ import { useToast } from '@/hooks/use-toast';
 // Function to generate sample suggestions based on search terms
 function generateSuggestions(drama: string, menu: string) {
   const recipes = [
-    `${menu} 도시락`,
-    `한국식 ${menu} 도시락`,
-    `드라마 속 ${menu} 도시락 레시피`
+    `${menu} 레시피`,
+    `한국식 ${menu}`,
+    `드라마 속 ${menu} 만들기`
   ];
   
   const expressions = [

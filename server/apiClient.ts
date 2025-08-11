@@ -161,7 +161,7 @@ class APIClient {
         query: menu,
         context: drama,
         fields: ['name', 'description', 'ingredients', 'cookingTime', 'difficulty'],
-        format: 'lunchbox', // Specific format request
+        format: 'authentic', // Specific format request
         limit: 3
       };
 
@@ -215,28 +215,28 @@ class APIClient {
   private generateOptimizedRecipes(menu: string, drama: string): any[] {
     return [
       {
-        name: `${menu} 도시락`,
-        type: 'lunchbox',
+        name: `${menu} 레시피`,
+        type: 'traditional',
         drama: drama,
-        description: `간편하게 싸 가기 좋은 ${menu} 도시락 레시피입니다.`,
+        description: `정통 한국식 ${menu} 만드는 방법입니다.`,
         difficulty: 'easy',
         time: '20분',
         authentic: true
       },
       {
-        name: `한국식 ${menu} 도시락`,
-        type: 'lunchbox',
+        name: `한국식 ${menu}`,
+        type: 'authentic',
         drama: drama,
-        description: `전통적인 한국 스타일의 ${menu} 도시락입니다.`,
+        description: `전통적인 한국 스타일의 ${menu} 요리법입니다.`,
         difficulty: 'medium',
         time: '25분',
         authentic: true
       },
       {
-        name: `드라마 속 ${menu} 도시락 레시피`,
-        type: 'lunchbox',
+        name: `드라마 속 ${menu} 만들기`,
+        type: 'drama-inspired',
         drama: drama,
-        description: `"${drama}" 드라마에서 영감을 받은 ${menu} 도시락입니다.`,
+        description: `"${drama}" 드라마에서 영감을 받은 ${menu} 레시피입니다.`,
         difficulty: 'easy',
         time: '30분',
         authentic: true

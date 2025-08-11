@@ -52,35 +52,10 @@ export default function RecipePage() {
   };
 
   const getRecipeData = (recipeName: string) => {
-    // Check if it's a lunch box recipe search
-    if (recipeName.includes('도시락')) {
-      const baseFood = recipeName.replace(' 도시락', '').replace('한국식 ', '').replace('드라마 속 ', '').replace(' 레시피', '');
-      return {
-        name: `${baseFood} 도시락`,
-        description: `간편하게 싸 가기 좋은 ${baseFood} 도시락 레시피입니다. 영양 균형을 고려한 한국식 도시락으로, 직장이나 학교에서 맛있게 드실 수 있습니다.`,
-        time: '20분',
-        serves: '1인분',
-        difficulty: '쉬움',
-        ingredients: [
-          `${baseFood} 1인분`,
-          '밥 1공기',
-          '김 2장',
-          '당근 1/4개',
-          '오이 1/2개',
-          '계란 1개',
-          '참기름 1큰술',
-          '소금 약간'
-        ],
-        instructions: [
-          `${baseFood}를 적당한 크기로 준비합니다.`,
-          '계란을 풀어 지단을 만들어 채썰어 둡니다.',
-          '당근과 오이를 채썰어 살짝 절입니다.',
-          '밥에 참기름과 소금을 넣고 간을 맞춥니다.',
-          '도시락 용기에 밥을 담고 준비된 재료들을 예쁘게 담습니다.',
-          '김으로 마무리하여 완성합니다.'
-        ]
-      };
-    }
+    // 검색어에서 불필요한 단어들 제거
+    const cleanedName = recipeName
+      .replace('레시피', '').replace('한국식 ', '').replace('드라마 속 ', '')
+      .replace('만들기', '').trim();
 
     // Default recipe data
     const recipes: Record<string, any> = {
@@ -101,9 +76,9 @@ export default function RecipePage() {
       }
     };
 
-    return recipes[recipeName] || {
-      name: recipeName,
-      description: `${recipeName}에 대한 상세 레시피입니다.`,
+    return recipes[cleanedName] || {
+      name: cleanedName,
+      description: `${cleanedName}에 대한 상세 레시피입니다.`,
       time: '30분',
       serves: '2-3인분',
       difficulty: '보통',
