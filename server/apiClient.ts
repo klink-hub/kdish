@@ -171,6 +171,8 @@ class APIClient {
       // Check recipeDatabase directly for faster lookup
       const predefinedRecipes = this.getKoreanRecipes(menu, drama);
       
+      console.log(`🔍 Debug: predefinedRecipes for "${menu}":`, JSON.stringify(predefinedRecipes, null, 2));
+      
       // If predefined recipes found, return them immediately
       if (predefinedRecipes && predefinedRecipes.length > 0) {
         console.log(`✅ Found predefined Korean recipes for "${menu}"`);
