@@ -176,7 +176,7 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
             
             {/* Drag and Drop + Clipboard Zone */}
             <div 
-              className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center transition-all duration-200 hover:border-blue-400 hover:bg-blue-50/50"
+              className="border-2 border-dashed border-blue-300 bg-blue-50 rounded-lg p-6 text-center transition-all duration-200 hover:border-blue-500 hover:bg-blue-100 cursor-pointer"
               onDrop={(e) => {
                 e.preventDefault();
                 const files = Array.from(e.dataTransfer.files);
@@ -213,13 +213,14 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
               }}
               tabIndex={0}
             >
-              <div className="space-y-2">
-                <div className="text-gray-600">
-                  <Camera className="w-8 h-8 mx-auto mb-2 text-blue-500" />
-                  <p className="font-medium">이미지를 여기에 드래그하거나</p>
-                  <p className="text-sm">이 영역을 클릭한 후 Ctrl+V로 붙여넣기</p>
+              <div className="space-y-3">
+                <Camera className="w-12 h-12 mx-auto text-blue-500" />
+                <div className="text-blue-700">
+                  <p className="font-bold text-lg">📸 이미지 업로드 영역</p>
+                  <p className="text-sm mt-1">이 영역을 클릭한 후 Ctrl+V로 이미지 붙여넣기</p>
+                  <p className="text-sm">또는 이미지 파일을 드래그&드롭</p>
                 </div>
-                <div className="text-xs text-gray-500">
+                <div className="text-xs text-blue-600 bg-white px-3 py-1 rounded-full inline-block">
                   JPG, PNG, WebP 지원
                 </div>
               </div>
