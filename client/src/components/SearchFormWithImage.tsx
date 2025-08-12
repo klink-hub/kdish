@@ -101,51 +101,7 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
     }
   }, [imageAnalysisMutation]);
 
-  const handleMenuInputPaste = useCallback((e: React.ClipboardEvent<HTMLInputElement>) => {
-    console.log('Paste event on menu input field');
-    
-    const items = e.clipboardData?.items;
-    if (!items) {
-      console.log('No clipboard items found');
-      return;
-    }
-    
-    console.log('Total clipboard items:', items.length);
-    
-    for (let i = 0; i < items.length; i++) {
-      const item = items[i];
-      console.log(`Item ${i}: type = ${item.type}, kind = ${item.kind}`);
-      
-      if (item.type.startsWith('image/')) {
-        console.log('Found image in clipboard!');
-        const file = item.getAsFile();
-        if (file) {
-          console.log('Successfully got file:', file.name, file.size, 'bytes');
-          e.preventDefault();
-          e.stopPropagation();
-          
-          // Clear the input field since we're using image instead
-          setMenu('');
-          
-          handleImageAnalyze(file);
-          toast({
-            title: "이미지 붙여넣기 성공!",
-            description: "이미지에서 메뉴를 식별하고 있습니다...",
-          });
-          return;
-        } else {
-          console.log('Failed to get file from clipboard item');
-        }
-      }
-    }
-    
-    console.log('No images found in clipboard');
-    toast({
-      title: "이미지가 없습니다",
-      description: "클립보드에 이미지를 복사한 후 다시 시도해주세요.",
-      variant: "destructive",
-    });
-  }, [handleImageAnalyze, toast, setMenu]);
+
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -195,36 +151,77 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
             <div className="space-y-2">
               <Label htmlFor="menu" className="text-sm font-medium flex items-center gap-2">
                 <span>{t('form.menuLabel')}</span>
-                <span className="text-xs text-gray-500">(직접 입력 또는 Ctrl+V로 이미지 붙여넣기)</span>
+                <span className="text-xs text-gray-500">(직접 입력)</span>
               </Label>
               <div className="relative">
                 <Input
                   ref={menuInputRef}
                   id="menu"
                   type="text"
-                  placeholder="메뉴 이름 입력 (예: 김밥, 불고기) 또는 Ctrl+V로 이미지 붙여넣기"
+                  placeholder="메뉴 이름 입력 (예: 김밥, 불고기)"
                   value={menu}
                   onChange={(e) => setMenu(e.target.value)}
-                  onPaste={handleMenuInputPaste}
-                  className="transition-all duration-200 focus:ring-2 focus:ring-red-500 focus:border-transparent pr-16"
+                  className="transition-all duration-200 focus:ring-2 focus:ring-red-500 focus:border-transparent"
                   data-testid="input-menu"
                 />
-                <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 flex items-center gap-1">
-                  <span className="text-xs hidden sm:inline">Ctrl+V</span>
-                  <FileImage className="w-4 h-4" />
-                </div>
               </div>
             </div>
           </div>
 
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
-                <Camera className="w-4 h-4 text-blue-500" />
-                <span>또는 음식 이미지로 메뉴 자동 식별</span>
-              </div>
-              <div className="text-xs text-blue-600 bg-blue-50 px-3 py-2 rounded-lg border border-blue-200">
-                <strong>사용법:</strong> 이미지 복사 → 메뉴 입력란 클릭 → Ctrl+V 붙여넣기
+            <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
+              <Camera className="w-4 h-4 text-blue-500" />
+              <span>또는 음식 이미지로 메뉴 자동 식별</span>
+            </div>
+            
+            {/* Drag and Drop + Clipboard Zone */}
+            <div 
+              className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center transition-all duration-200 hover:border-blue-400 hover:bg-blue-50/50"
+              onDrop={(e) => {
+                e.preventDefault();
+                const files = Array.from(e.dataTransfer.files);
+                const imageFile = files.find(file => file.type.startsWith('image/'));
+                if (imageFile) {
+                  handleImageAnalyze(imageFile);
+                  toast({
+                    title: "이미지 드롭 완료",
+                    description: "이미지에서 메뉴를 식별하고 있습니다...",
+                  });
+                }
+              }}
+              onDragOver={(e) => e.preventDefault()}
+              onPaste={async (e) => {
+                console.log('Paste event on drop zone');
+                const items = e.clipboardData?.items;
+                if (items) {
+                  for (let i = 0; i < items.length; i++) {
+                    const item = items[i];
+                    if (item.type.startsWith('image/')) {
+                      const file = item.getAsFile();
+                      if (file) {
+                        e.preventDefault();
+                        handleImageAnalyze(file);
+                        toast({
+                          title: "이미지 붙여넣기 완료",
+                          description: "이미지에서 메뉴를 식별하고 있습니다...",
+                        });
+                        return;
+                      }
+                    }
+                  }
+                }
+              }}
+              tabIndex={0}
+            >
+              <div className="space-y-2">
+                <div className="text-gray-600">
+                  <Camera className="w-8 h-8 mx-auto mb-2 text-blue-500" />
+                  <p className="font-medium">이미지를 여기에 드래그하거나</p>
+                  <p className="text-sm">이 영역을 클릭한 후 Ctrl+V로 붙여넣기</p>
+                </div>
+                <div className="text-xs text-gray-500">
+                  JPG, PNG, WebP 지원
+                </div>
               </div>
             </div>
             
