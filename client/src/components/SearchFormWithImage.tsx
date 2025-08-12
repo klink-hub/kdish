@@ -101,61 +101,74 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
     }
   }, [imageAnalysisMutation]);
 
-  const handleMenuInputPaste = useCallback(async (e: React.ClipboardEvent<HTMLInputElement>) => {
-    console.log('Paste event triggered on menu input');
-    
-    // Check for clipboard items first
-    const items = e.clipboardData?.items;
-    if (items) {
-      console.log('Clipboard items found:', items.length);
-      for (let i = 0; i < items.length; i++) {
-        const item = items[i];
-        console.log('Item type:', item.type);
-        if (item.type.startsWith('image/')) {
-          const file = item.getAsFile();
-          if (file) {
-            console.log('Image file found in clipboard:', file.name, file.size);
-            e.preventDefault();
-            handleImageAnalyze(file);
-            toast({
-              title: "이미지 붙여넣기 완료",
-              description: "클립보드의 이미지를 분석 중입니다.",
-            });
-            return;
-          }
-        }
-      }
-    }
-
-    // Try navigator.clipboard API as fallback
-    try {
-      if (navigator.clipboard && navigator.clipboard.read) {
-        console.log('Trying navigator.clipboard.read()');
-        const clipboardItems = await navigator.clipboard.read();
-        for (const clipboardItem of clipboardItems) {
-          for (const type of clipboardItem.types) {
-            console.log('Clipboard API type:', type);
-            if (type.startsWith('image/')) {
-              const blob = await clipboardItem.getType(type);
-              const file = new File([blob], 'pasted-image.png', { type });
-              console.log('Image from clipboard API:', file.size);
-              e.preventDefault();
-              handleImageAnalyze(file);
-              toast({
-                title: "이미지 붙여넣기 완료",
-                description: "클립보드의 이미지를 분석 중입니다.",
-              });
-              return;
+  // Add global paste event listener
+  useEffect(() => {
+    const handleGlobalPaste = async (e: ClipboardEvent) => {
+      // Only handle if the menu input is focused
+      if (document.activeElement === menuInputRef.current) {
+        console.log('Global paste event on menu input');
+        
+        const items = e.clipboardData?.items;
+        if (items) {
+          console.log('Clipboard items found:', items.length);
+          for (let i = 0; i < items.length; i++) {
+            const item = items[i];
+            console.log('Item type:', item.type);
+            if (item.type.startsWith('image/')) {
+              const file = item.getAsFile();
+              if (file) {
+                console.log('Image file found in clipboard:', file.name, file.size);
+                e.preventDefault();
+                handleImageAnalyze(file);
+                toast({
+                  title: "이미지 붙여넣기 완료",
+                  description: "클립보드의 이미지를 분석 중입니다.",
+                });
+                return;
+              }
             }
           }
         }
+
+        // Try navigator.clipboard API as fallback
+        try {
+          if (navigator.clipboard && navigator.clipboard.read) {
+            console.log('Trying navigator.clipboard.read()');
+            const clipboardItems = await navigator.clipboard.read();
+            for (const clipboardItem of clipboardItems) {
+              for (const type of clipboardItem.types) {
+                console.log('Clipboard API type:', type);
+                if (type.startsWith('image/')) {
+                  const blob = await clipboardItem.getType(type);
+                  const file = new File([blob], 'pasted-image.png', { type });
+                  console.log('Image from clipboard API:', file.size);
+                  e.preventDefault();
+                  handleImageAnalyze(file);
+                  toast({
+                    title: "이미지 붙여넣기 완료",
+                    description: "클립보드의 이미지를 분석 중입니다.",
+                  });
+                  return;
+                }
+              }
+            }
+          }
+        } catch (error) {
+          console.log('Clipboard API failed:', error);
+        }
+        
+        console.log('No image found in clipboard');
       }
-    } catch (error) {
-      console.log('Clipboard API failed:', error);
-    }
-    
-    console.log('No image found in clipboard');
+    };
+
+    document.addEventListener('paste', handleGlobalPaste);
+    return () => document.removeEventListener('paste', handleGlobalPaste);
   }, [handleImageAnalyze, toast]);
+
+  const handleMenuInputPaste = useCallback((e: React.ClipboardEvent<HTMLInputElement>) => {
+    // This is handled by the global paste event listener above
+    console.log('React paste event on menu input - delegating to global handler');
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -228,9 +241,61 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
           </div>
 
           <div className="space-y-3">
-            <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
-              <Camera className="w-4 h-4 text-blue-500" />
-              <span>또는 음식 이미지로 메뉴 자동 식별</span>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
+                <Camera className="w-4 h-4 text-blue-500" />
+                <span>또는 음식 이미지로 메뉴 자동 식별</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                  💡 팁: 메뉴 입력란에 포커스 후 Ctrl+V로 이미지 붙여넣기
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={async () => {
+                    try {
+                      const clipboardItems = await navigator.clipboard.read();
+                      let foundImage = false;
+                      for (const clipboardItem of clipboardItems) {
+                        for (const type of clipboardItem.types) {
+                          console.log('Clipboard test - type:', type);
+                          if (type.startsWith('image/')) {
+                            const blob = await clipboardItem.getType(type);
+                            const file = new File([blob], 'test-image.png', { type });
+                            foundImage = true;
+                            handleImageAnalyze(file);
+                            toast({
+                              title: "클립보드 테스트 성공",
+                              description: "이미지를 찾아서 분석 중입니다.",
+                            });
+                            break;
+                          }
+                        }
+                        if (foundImage) break;
+                      }
+                      if (!foundImage) {
+                        toast({
+                          title: "클립보드에 이미지 없음",
+                          description: "먼저 이미지를 복사해주세요.",
+                          variant: "destructive",
+                        });
+                      }
+                    } catch (error) {
+                      console.error('Clipboard test error:', error);
+                      toast({
+                        title: "클립보드 접근 실패",
+                        description: "브라우저에서 클립보드 권한을 허용해주세요.",
+                        variant: "destructive",
+                      });
+                    }
+                  }}
+                  className="text-xs"
+                >
+                  테스트
+                </Button>
+              </div>
             </div>
             
             <ImageUploader
