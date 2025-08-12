@@ -422,31 +422,31 @@ class APIClient {
           name: '참치김밥',
           type: 'popular',
           drama: drama,
-          description: '참치마요네즈가 들어간 인기 김밥입니다.',
-          difficulty: 'medium',
-          time: '30분',
-          authentic: true,
-          ingredients: ['김', '밥', '참치캔', '마요네즈', '단무지', '당근', '오이', '계란']
-        },
-        {
-          name: '야채김밥',
-          type: 'healthy',
-          drama: drama,
-          description: '신선한 야채로만 만든 건강한 김밥입니다.',
+          description: '기본 김밥에 참치를 넣은 인기 김밥입니다.',
           difficulty: 'easy',
           time: '25분',
           authentic: true,
-          ingredients: ['김', '밥', '시금치', '당근', '단무지', '우엉', '계란지단']
+          ingredients: ['김', '밥', '계란말이', '당근채', '단무지', '참치', '마요네즈', '참기름']
+        },
+        {
+          name: '야채김밥',
+          type: 'basic',
+          drama: drama,
+          description: '김, 계란말이, 당근채, 단무지로 만든 기본 김밥입니다.',
+          difficulty: 'easy',
+          time: '20분',
+          authentic: true,
+          ingredients: ['김', '밥', '계란말이', '당근채', '단무지', '참기름', '소금']
         },
         {
           name: '소고기김밥',
           type: 'premium',
           drama: drama,
-          description: '불고기가 들어간 특별한 김밥입니다.',
+          description: '기본 김밥에 소고기를 넣은 김밥입니다.',
           difficulty: 'medium',
-          time: '35분',
+          time: '30분',
           authentic: true,
-          ingredients: ['김', '밥', '불고기', '당근', '시금치', '단무지', '참기름']
+          ingredients: ['김', '밥', '계란말이', '당근채', '단무지', '소고기', '참기름']
         }
       ],
       '치킨': [
