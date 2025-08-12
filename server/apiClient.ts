@@ -409,34 +409,34 @@ class APIClient {
       ],
       '김밥': [
         {
-          name: '참치김밥',
-          type: 'popular',
-          drama: drama,
-          description: '기본 김밥에 참치를 넣은 인기 김밥입니다.',
-          difficulty: 'easy',
-          time: '25분',
-          authentic: true,
-          ingredients: ['김', '밥', '계란말이', '당근채', '단무지', '참치', '마요네즈', '참기름']
-        },
-        {
-          name: '야채김밥',
+          name: '기본김밥',
           type: 'basic',
           drama: drama,
-          description: '김, 계란말이, 당근채, 단무지로 만든 기본 김밥입니다.',
+          description: '김, 계란말이, 당근채, 단무지로 만든 정통 기본 김밥입니다.',
           difficulty: 'easy',
           time: '20분',
           authentic: true,
-          ingredients: ['김', '밥', '계란말이', '당근채', '단무지', '참기름', '소금']
+          ingredients: ['김', '계란말이', '당근채', '단무지']
         },
         {
-          name: '소고기김밥',
-          type: 'premium',
+          name: '참치김밥',
+          type: 'popular',
           drama: drama,
-          description: '기본 김밥에 소고기를 넣은 김밥입니다.',
-          difficulty: 'medium',
-          time: '30분',
+          description: '기본 김밥에 참치와 마요네즈를 넣은 김밥입니다.',
+          difficulty: 'easy',
+          time: '25분',
           authentic: true,
-          ingredients: ['김', '밥', '계란말이', '당근채', '단무지', '소고기', '참기름']
+          ingredients: ['김', '계란말이', '당근채', '단무지', '참치', '마요네즈']
+        },
+        {
+          name: '야채김밥',
+          type: 'healthy',
+          drama: drama,
+          description: '기본 김밥에 시금치와 우엉을 추가한 야채 김밥입니다.',
+          difficulty: 'easy',
+          time: '25분',
+          authentic: true,
+          ingredients: ['김', '계란말이', '당근채', '단무지', '시금치', '우엉']
         }
       ],
       '치킨': [
