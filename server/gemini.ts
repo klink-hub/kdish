@@ -228,3 +228,83 @@ export async function identifyKoreanFood(imageBuffer: Buffer, mimeType: string):
     throw error;
   }
 }
+
+export interface KoreanLearningExpression {
+    korean: string;
+    meaning: string;
+    pronunciation: string;
+    level: 'beginner' | 'intermediate' | 'advanced';
+    category: string;
+    usage_context: string;
+    example_situation: string;
+}
+
+export async function generateKoreanLearningExpressions(
+    topic: string,
+    level: 'beginner' | 'intermediate' | 'advanced' = 'intermediate'
+): Promise<KoreanLearningExpression[]> {
+    try {
+        const systemPrompt = `당신은 한국어 교육 전문가입니다. 
+주어진 주제와 레벨에 맞는 실용적인 한국어 표현들을 생성해주세요.
+각 표현은 실제 한국인이 일상에서 자주 사용하는 자연스러운 문장이어야 합니다.
+
+레벨별 가이드라인:
+- beginner: 기본 문법, 짧고 간단한 문장, 일상 인사
+- intermediate: 감정 표현, 상황 설명, 의견 표현
+- advanced: 관용 표현, 복잡한 문법, 문화적 뉘앙스
+
+응답은 반드시 JSON 배열 형태로 제공하며, 각 항목은 다음 구조를 가져야 합니다:
+{
+  "korean": "한국어 표현",
+  "meaning": "영어 의미",
+  "pronunciation": "발음 (로마자)",
+  "level": "난이도",
+  "category": "카테고리",
+  "usage_context": "사용 상황",
+  "example_situation": "사용 예시 상황"
+}`;
+
+        const userPrompt = `주제: "${topic}"
+레벨: ${level}
+한국어 학습에 도움이 되는 실용적인 표현 8개를 생성해주세요.
+각 표현은 다양한 상황에서 사용할 수 있어야 하며, 발음과 사용 맥락을 포함해주세요.`;
+
+        const response = await ai.models.generateContent({
+            model: "gemini-2.5-pro",
+            config: {
+                systemInstruction: systemPrompt,
+                responseMimeType: "application/json",
+                responseSchema: {
+                    type: "array",
+                    items: {
+                        type: "object",
+                        properties: {
+                            korean: { type: "string" },
+                            meaning: { type: "string" },
+                            pronunciation: { type: "string" },
+                            level: { type: "string" },
+                            category: { type: "string" },
+                            usage_context: { type: "string" },
+                            example_situation: { type: "string" }
+                        },
+                        required: ["korean", "meaning", "pronunciation", "level", "category", "usage_context", "example_situation"]
+                    }
+                },
+            },
+            contents: userPrompt,
+        });
+
+        const rawJson = response.text;
+        console.log(`🔤 Generated Korean expressions for topic: ${topic}, level: ${level}`);
+
+        if (rawJson) {
+            const expressions: KoreanLearningExpression[] = JSON.parse(rawJson);
+            return expressions;
+        } else {
+            throw new Error("Empty response from Gemini API");
+        }
+    } catch (error) {
+        console.error(`Failed to generate Korean expressions: ${error}`);
+        throw new Error(`Failed to generate Korean expressions: ${error}`);
+    }
+}

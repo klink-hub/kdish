@@ -409,6 +409,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Korean learning expressions endpoint
+  app.post('/api/korean-expressions', async (req, res) => {
+    try {
+      const { topic, level } = req.body;
+      
+      if (!topic) {
+        return res.status(400).json({ error: 'Topic is required' });
+      }
+
+      const validLevels = ['beginner', 'intermediate', 'advanced'];
+      const selectedLevel = validLevels.includes(level) ? level : 'intermediate';
+
+      console.log(`🔤 Generating Korean expressions for topic: "${topic}", level: "${selectedLevel}"`);
+      
+      const { generateKoreanLearningExpressions } = await import('./gemini');
+      const expressions = await generateKoreanLearningExpressions(topic, selectedLevel);
+      
+      res.json({
+        success: true,
+        topic,
+        level: selectedLevel,
+        expressions
+      });
+    } catch (error) {
+      console.error('Error generating Korean expressions:', error);
+      res.status(500).json({ 
+        success: false,
+        error: 'Failed to generate Korean expressions',
+        message: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
