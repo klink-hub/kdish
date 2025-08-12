@@ -81,6 +81,14 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
         title: "이미지 분석 완료",
         description: `"${identifiedMenu}"로 식별되었습니다.`,
       });
+      
+      // 드라마가 입력되어 있다면 자동으로 검색 실행
+      if (drama.trim()) {
+        searchMutation.mutate({
+          drama: drama.trim(),
+          menu: identifiedMenu,
+        });
+      }
     },
     onError: (error) => {
       console.error('Image analysis error:', error);
