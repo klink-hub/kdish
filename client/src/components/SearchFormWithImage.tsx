@@ -4,8 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Search, Camera } from 'lucide-react';
+// Tabs removed - using unified interface
+import { Search, Camera, FileImage } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
@@ -129,114 +129,67 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
         </p>
       </CardHeader>
       <CardContent className="space-y-6">
-        <Tabs defaultValue="text" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="text" className="flex items-center gap-2">
-              <Search className="w-4 h-4" />
-              텍스트 검색
-            </TabsTrigger>
-            <TabsTrigger value="image" className="flex items-center gap-2">
-              <Camera className="w-4 h-4" />
-              이미지 검색
-            </TabsTrigger>
-          </TabsList>
-          
-          <TabsContent value="text" className="space-y-4">
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="drama" className="text-sm font-medium">
-                    {t('form.dramaLabel')}
-                  </Label>
-                  <Input
-                    id="drama"
-                    type="text"
-                    placeholder={t('form.dramaPlaceholder')}
-                    value={drama}
-                    onChange={(e) => setDrama(e.target.value)}
-                    className="transition-all duration-200 focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                    data-testid="input-drama"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="menu" className="text-sm font-medium">
-                    {t('form.menuLabel')}
-                  </Label>
-                  <Input
-                    id="menu"
-                    type="text"
-                    placeholder={t('form.menuPlaceholder')}
-                    value={menu}
-                    onChange={(e) => setMenu(e.target.value)}
-                    className="transition-all duration-200 focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                    data-testid="input-menu"
-                  />
-                </div>
-              </div>
-              
-              <Button 
-                type="submit" 
-                className="w-full bg-red-600 hover:bg-red-700 text-white py-3"
-                disabled={searchMutation.isPending}
-                data-testid="button-search"
-              >
-                <Search className="mr-2 h-4 w-4" />
-                {searchMutation.isPending ? '검색 중...' : t('form.searchButton')}
-              </Button>
-            </form>
-          </TabsContent>
-          
-          <TabsContent value="image" className="space-y-4">
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="drama-image" className="text-sm font-medium">
-                    {t('form.dramaLabel')}
-                  </Label>
-                  <Input
-                    id="drama-image"
-                    type="text"
-                    placeholder={t('form.dramaPlaceholder')}
-                    value={drama}
-                    onChange={(e) => setDrama(e.target.value)}
-                    className="transition-all duration-200 focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                    data-testid="input-drama-image"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="menu-image" className="text-sm font-medium">
-                    메뉴 (이미지로 자동 식별)
-                  </Label>
-                  <Input
-                    id="menu-image"
-                    type="text"
-                    placeholder="이미지에서 식별된 메뉴"
-                    value={menu}
-                    readOnly
-                    className="bg-muted/50 transition-all duration-200"
-                    data-testid="input-menu-image"
-                  />
-                </div>
-              </div>
-              
-              <ImageUploader
-                onImageAnalyze={handleImageAnalyze}
-                isAnalyzing={isAnalyzingImage || imageAnalysisMutation.isPending}
-                className="mt-4"
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="drama" className="text-sm font-medium">
+                {t('form.dramaLabel')}
+              </Label>
+              <Input
+                id="drama"
+                type="text"
+                placeholder={t('form.dramaPlaceholder')}
+                value={drama}
+                onChange={(e) => setDrama(e.target.value)}
+                className="transition-all duration-200 focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                data-testid="input-drama"
               />
-              
-              <Button 
-                type="submit" 
-                className="w-full bg-red-600 hover:bg-red-700 text-white py-3"
-                disabled={searchMutation.isPending || !menu}
-                data-testid="button-search-image"
-              >
-                <Search className="mr-2 h-4 w-4" />
-                {searchMutation.isPending ? '검색 중...' : '이미지 검색 시작'}
-              </Button>
-            </form>
-          </TabsContent>
-        </Tabs>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="menu" className="text-sm font-medium flex items-center gap-2">
+                <span>{t('form.menuLabel')}</span>
+                <span className="text-xs text-gray-500">(직접 입력 또는 이미지로 식별)</span>
+              </Label>
+              <div className="relative">
+                <Input
+                  id="menu"
+                  type="text"
+                  placeholder="메뉴 이름을 입력하거나 아래 이미지 업로드로 자동 식별"
+                  value={menu}
+                  onChange={(e) => setMenu(e.target.value)}
+                  className="transition-all duration-200 focus:ring-2 focus:ring-red-500 focus:border-transparent pr-12"
+                  data-testid="input-menu"
+                />
+                <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400">
+                  <FileImage className="w-4 h-4" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
+              <Camera className="w-4 h-4 text-blue-500" />
+              <span>또는 음식 이미지로 메뉴 자동 식별</span>
+            </div>
+            
+            <ImageUploader
+              onImageAnalyze={handleImageAnalyze}
+              isAnalyzing={isAnalyzingImage || imageAnalysisMutation.isPending}
+              className="border-gray-200"
+            />
+          </div>
+          
+          <Button 
+            type="submit" 
+            className="w-full bg-red-600 hover:bg-red-700 text-white py-3"
+            disabled={searchMutation.isPending || (!drama.trim() || !menu.trim())}
+            data-testid="button-search"
+          >
+            <Search className="mr-2 h-4 w-4" />
+            {searchMutation.isPending ? '검색 중...' : t('form.searchButton')}
+          </Button>
+        </form>
       </CardContent>
     </Card>
   );

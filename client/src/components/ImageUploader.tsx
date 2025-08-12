@@ -49,7 +49,7 @@ export function ImageUploader({ onImageAnalyze, isAnalyzing, className }: ImageU
       dragActive ? 'border-red-500 bg-red-50' : 'border-gray-300 hover:border-red-400'
     }`}>
       <CardContent
-        className="p-8 text-center"
+        className="p-4 text-center"
         onDragEnter={handleDrag}
         onDragLeave={handleDrag}
         onDragOver={handleDrag}
@@ -62,21 +62,13 @@ export function ImageUploader({ onImageAnalyze, isAnalyzing, className }: ImageU
             <p className="text-sm text-gray-500">음식을 식별하고 있습니다</p>
           </div>
         ) : (
-          <div className="space-y-4">
-            <div className="flex justify-center space-x-4">
-              <FileImage className="w-8 h-8 text-red-500" />
-              <Camera className="w-8 h-8 text-blue-500" />
-              <Upload className="w-8 h-8 text-green-500" />
-            </div>
-            
-            <div className="space-y-2">
-              <h3 className="text-lg font-semibold text-gray-800">음식 이미지 업로드</h3>
-              <p className="text-sm text-gray-600">
-                이미지를 드래그하거나 클릭하여 업로드하세요
-              </p>
+          <div className="space-y-3">
+            <div className="flex items-center justify-center space-x-2 text-gray-600">
+              <FileImage className="w-5 h-5" />
+              <span className="text-sm">음식 사진을 드래그하거나 클릭하여 업로드</span>
             </div>
 
-            <div className="space-y-3">
+            <div className="flex space-x-2">
               <input
                 type="file"
                 accept="image/*"
@@ -89,11 +81,12 @@ export function ImageUploader({ onImageAnalyze, isAnalyzing, className }: ImageU
               <Button
                 type="button"
                 onClick={() => document.getElementById('image-upload')?.click()}
-                className="w-full bg-red-600 hover:bg-red-700 text-white"
+                variant="outline"
+                className="flex-1 border-red-300 text-red-600 hover:bg-red-50"
                 data-testid="button-upload-image"
               >
                 <Upload className="w-4 h-4 mr-2" />
-                이미지 선택
+                파일 선택
               </Button>
 
               <Button
@@ -110,16 +103,16 @@ export function ImageUploader({ onImageAnalyze, isAnalyzing, className }: ImageU
                   input.click();
                 }}
                 variant="outline"
-                className="w-full border-blue-300 text-blue-600 hover:bg-blue-50"
+                className="flex-1 border-blue-300 text-blue-600 hover:bg-blue-50"
                 data-testid="button-camera-capture"
               >
                 <Camera className="w-4 h-4 mr-2" />
-                카메라로 촬영
+                카메라
               </Button>
             </div>
 
-            <p className="text-xs text-gray-500">
-              JPG, PNG, WebP 형식 지원 • 최대 10MB
+            <p className="text-xs text-center text-gray-500">
+              JPG, PNG, WebP • 최대 10MB
             </p>
           </div>
         )}
