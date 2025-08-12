@@ -12,7 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { ImageUploader } from './ImageUploader';
 
 interface SearchFormProps {
-  onSearchResults: (results: any) => void;
+  onSearchResults?: (results: any) => void;
 }
 
 export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
@@ -55,7 +55,9 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
       };
       
       // Use the search results directly - onSearchResults handles navigation
-      onSearchResults(searchResults);
+      if (onSearchResults) {
+        onSearchResults(searchResults);
+      }
     },
     onError: (error) => {
       console.error('Search failed:', error);
@@ -150,7 +152,7 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
       </CardHeader>
       <CardContent className="space-y-6">
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
             <div className="space-y-2">
               <Label htmlFor="drama" className="text-sm font-medium">
                 {t('form.dramaLabel')}
@@ -165,85 +167,76 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
                 data-testid="input-drama"
               />
             </div>
+            
             <div className="space-y-2">
-              <Label htmlFor="menu" className="text-sm font-medium flex items-center gap-2">
-                <span>{t('form.menuLabel')}</span>
-                <span className="text-xs text-gray-500">(직접 입력 또는 이미지로 식별)</span>
+              <Label htmlFor="menu" className="text-sm font-medium">
+                {t('form.menuLabel')}
               </Label>
-              <div className="space-y-2">
-                {/* 텍스트 입력 부분 */}
-                <Input
-                  ref={menuInputRef}
-                  id="menu"
-                  type="text"
-                  placeholder="메뉴 이름 입력 (예: 김밥, 불고기)"
-                  value={menu}
-                  onChange={(e) => setMenu(e.target.value)}
-                  className="transition-all duration-200 focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                  data-testid="input-menu"
-                />
-                
-                {/* 이미지 업로드 영역 - 텍스트 입력 아래에 배치 */}
-                <div 
-                  className="w-full rounded-lg p-4 text-center cursor-pointer"
-                  style={{ 
-                    backgroundColor: '#3b82f6', 
-                    border: '4px dashed #1e40af',
-                    minHeight: '120px',
-                    color: 'white'
-                  }}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    const files = Array.from(e.dataTransfer.files);
-                    const imageFile = files.find(file => file.type.startsWith('image/'));
-                    if (imageFile) {
-                      handleImageAnalyze(imageFile);
-                      setMenu(''); // 이미지 사용시 텍스트 입력 지우기
-                      toast({
-                        title: "이미지 드롭 완료",
-                        description: "이미지에서 메뉴를 식별하고 있습니다...",
-                      });
+              <Input
+                ref={menuInputRef}
+                id="menu"
+                type="text"
+                placeholder={t('form.menuPlaceholder')}
+                value={menu}
+                onChange={(e) => setMenu(e.target.value)}
+                className="transition-all duration-200 focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                data-testid="input-menu"
+              />
+            </div>
+            
+            {/* 이미지 업로드 영역 - 1/5 크기로 축소 */}
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">이미지 분석</Label>
+              <div 
+                className="w-full rounded-lg p-2 text-center cursor-pointer"
+                style={{
+                  backgroundColor: '#87CEEB',
+                  border: '2px dashed #4682B4',
+                  height: '60px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'center',
+                  alignItems: 'center'
+                }}
+                onClick={() => {
+                  // Focus on the element to enable paste
+                  const element = document.activeElement as HTMLElement;
+                  if (element) element.blur();
+                  setTimeout(() => {
+                    if (menuInputRef.current) {
+                      menuInputRef.current.focus();
                     }
-                  }}
-                  onDragOver={(e) => e.preventDefault()}
-                  onPaste={async (e) => {
-                    console.log('Paste event on image upload zone');
-                    const items = e.clipboardData?.items;
-                    if (items) {
-                      for (let i = 0; i < items.length; i++) {
-                        const item = items[i];
-                        if (item.type.startsWith('image/')) {
-                          const file = item.getAsFile();
-                          if (file) {
-                            e.preventDefault();
-                            handleImageAnalyze(file);
-                            setMenu(''); // 이미지 사용시 텍스트 입력 지우기
-                            toast({
-                              title: "이미지 붙여넣기 완료!",
-                              description: "이미지에서 메뉴를 식별하고 있습니다...",
-                            });
-                            return;
-                          }
+                  }, 100);
+                }}
+                onPaste={(e) => {
+                  console.log('Paste event on image upload zone');
+                  const items = e.clipboardData?.items;
+                  if (items) {
+                    for (let i = 0; i < items.length; i++) {
+                      const item = items[i];
+                      if (item.type.indexOf('image') !== -1) {
+                        const file = item.getAsFile();
+                        if (file) {
+                          handleImageAnalyze(file);
                         }
                       }
                     }
-                  }}
-                  onClick={() => {
-                    toast({
-                      title: "이미지 붙여넣기 준비",
-                      description: "이제 Ctrl+V를 눌러서 이미지를 붙여넣으세요!",
-                    });
-                  }}
-                  tabIndex={0}
-                >
-                  <div className="space-y-2">
-                    <Camera className="w-8 h-8 mx-auto text-white" />
-                    <div style={{ color: 'white' }}>
-                      <p className="font-bold text-lg">🖼️ 이미지로 메뉴 식별</p>
-                      <p className="text-sm">이 영역을 클릭한 후 Ctrl+V로 이미지 붙여넣기</p>
-                    </div>
+                  }
+                }}
+                tabIndex={0}
+                data-testid="image-upload-zone"
+              >
+                {isAnalyzingImage ? (
+                  <div className="flex items-center space-x-2">
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                    <span className="text-white text-xs font-medium">분석 중...</span>
                   </div>
-                </div>
+                ) : (
+                  <div className="flex items-center space-x-2">
+                    <FileImage className="w-4 h-4 text-white" />
+                    <span className="text-white text-xs font-medium">Ctrl+V</span>
+                  </div>
+                )}
               </div>
             </div>
           </div>

@@ -1,12 +1,15 @@
+import { useState } from 'react';
 import { Navigation } from '@/components/Navigation';
 import { HeroSection } from '@/components/HeroSection';
 import { SearchFormWithImage } from '@/components/SearchFormWithImage';
+import { SearchResults } from '@/components/SearchResults';
 import { ActionCards } from '@/components/ActionCards';
 import { BulletinBoards } from '@/components/BulletinBoards';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function Home() {
   const { t } = useLanguage();
+  const [searchResults, setSearchResults] = useState<any>(null);
 
   return (
     <div className="min-h-screen bg-white">
@@ -15,28 +18,19 @@ export default function Home() {
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <SearchFormWithImage onSearchResults={(results) => {
-          // Navigate to recipe page with all results (recipes, expressions, travel)
-          const searchParams = new URLSearchParams({
-            search: results.menu || '',
-            drama: results.drama || '',
-            hasResults: 'true'
-          });
-          
-          // Add all result types to URL params for comprehensive display
-          if (results.recipes) {
-            searchParams.set('recipesData', JSON.stringify(results.recipes));
-          }
-          if (results.expressions) {
-            searchParams.set('expressionsData', JSON.stringify(results.expressions));
-          }
-          if (results.travel) {
-            searchParams.set('travelData', JSON.stringify(results.travel));
-          }
-          
-          window.location.href = `/recipes?${searchParams.toString()}`;
+          setSearchResults(results);
         }} />
-        <ActionCards />
-        <BulletinBoards />
+        
+        {searchResults && (
+          <SearchResults results={searchResults} />
+        )}
+        
+        {!searchResults && (
+          <>
+            <ActionCards />
+            <BulletinBoards />
+          </>
+        )}
       </main>
 
       <footer className="bg-gray-800 text-white py-12 mt-16">
