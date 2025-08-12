@@ -136,10 +136,10 @@ class APIClient {
       if (predefinedRecipes && predefinedRecipes.length > 0) {
         console.log(`⚡ Fast path activated: Found ${predefinedRecipes.length} predefined recipes for "${menu}", using only the first one`);
         console.log(`📋 Recipe details:`, predefinedRecipes[0]);
-        // For predefined recipes, use simpler expressions to avoid slow Gemini calls
+        // For predefined recipes, use menu-specific expressions and travel data
         const result = {
           recipes: predefinedRecipes, // This should already be only 1 recipe
-          expressions: this.generateOptimizedExpressions(drama),
+          expressions: this.generateMenuSpecificExpressions(menu, drama),
           travels: this.generateOptimizedTravelData(drama)
         };
         
@@ -731,27 +731,167 @@ class APIClient {
   private generateOptimizedExpressions(drama: string): any[] {
     return [
       {
-        expression: `"${drama}" 드라마 속 표현`,
-        category: 'drama-specific',
-        level: 'intermediate',
-        authentic: true,
-        usage_context: 'daily_conversation'
-      },
-      {
-        expression: `${drama}에서 나온 한글 표현`,
-        category: 'drama-specific',
+        korean: "맛있어 보인다!",
+        meaning: "It looks delicious!",
+        pronunciation: "ma-si-sseo bo-in-da",
+        category: 'food-related',
         level: 'beginner',
         authentic: true,
-        usage_context: 'drama_watching'
+        usage_context: 'food_appreciation',
+        drama_connection: `드라마에서 음식을 보고 하는 감탄사`
       },
       {
-        expression: `드라마 "${drama}" 명대사`,
-        category: 'drama-specific',
+        korean: "이거 정말 맛있겠다",
+        meaning: "This must be really delicious",
+        pronunciation: "i-geo jeong-mal ma-si-sket-da",
+        category: 'food-related',
+        level: 'intermediate',
+        authentic: true,
+        usage_context: 'anticipating_food',
+        drama_connection: `음식을 기대할 때 쓰는 표현`
+      },
+      {
+        korean: "배고파 죽겠어",
+        meaning: "I'm starving to death",
+        pronunciation: "bae-go-pa juk-ge-sseo",
+        category: 'hunger-expression',
+        level: 'intermediate',
+        authentic: true,
+        usage_context: 'expressing_hunger',
+        drama_connection: `드라마에서 자주 나오는 배고픔 표현`
+      },
+      {
+        korean: "같이 먹을래?",
+        meaning: "Do you want to eat together?",
+        pronunciation: "ga-chi meo-geul-lae",
+        category: 'invitation',
+        level: 'beginner',
+        authentic: true,
+        usage_context: 'food_invitation',
+        drama_connection: `드라마 속 데이트나 친구 관계에서 자주 사용`
+      },
+      {
+        korean: "엄마 손맛이야",
+        meaning: "It tastes like mom's cooking",
+        pronunciation: "eom-ma son-ma-si-ya",
+        category: 'compliment',
         level: 'advanced',
         authentic: true,
-        usage_context: 'cultural_reference'
+        usage_context: 'praising_home_cooking',
+        drama_connection: `한국 드라마에서 최고의 음식 칭찬`
+      },
+      {
+        korean: "우리 오늘 뭐 먹지?",
+        meaning: "What should we eat today?",
+        pronunciation: "u-ri o-neul mwo meok-ji",
+        category: 'planning',
+        level: 'beginner',
+        authentic: true,
+        usage_context: 'meal_planning',
+        drama_connection: `일상 드라마에서 자주 나오는 표현`
       }
     ];
+  }
+
+  // Generate menu-specific Korean expressions
+  private generateMenuSpecificExpressions(menu: string, drama: string): any[] {
+    const foodExpressions = [
+      {
+        korean: "맛있어 보인다!",
+        meaning: "It looks delicious!",
+        pronunciation: "ma-si-sseo bo-in-da",
+        category: 'food-appreciation',
+        level: 'beginner',
+        authentic: true,
+        usage_context: 'seeing_food',
+        menu_connection: `${menu}을/를 보고 하는 감탄사`
+      },
+      {
+        korean: "이거 정말 맛있겠다",
+        meaning: "This must be really delicious",
+        pronunciation: "i-geo jeong-mal ma-si-sket-da",
+        category: 'food-anticipation',
+        level: 'intermediate',
+        authentic: true,
+        usage_context: 'anticipating_taste',
+        menu_connection: `${menu} 요리를 기대할 때`
+      },
+      {
+        korean: "배고파 죽겠어",
+        meaning: "I'm starving to death",
+        pronunciation: "bae-go-pa juk-ge-sseo",
+        category: 'hunger-expression',
+        level: 'intermediate',
+        authentic: true,
+        usage_context: 'expressing_hunger',
+        menu_connection: `${menu}이/가 먹고 싶을 때`
+      },
+      {
+        korean: "같이 먹을래?",
+        meaning: "Do you want to eat together?",
+        pronunciation: "ga-chi meo-geul-lae",
+        category: 'food-invitation',
+        level: 'beginner',
+        authentic: true,
+        usage_context: 'inviting_to_eat',
+        menu_connection: `${menu}을/를 함께 먹자고 할 때`
+      },
+      {
+        korean: "엄마 손맛이야",
+        meaning: "It tastes like mom's cooking",
+        pronunciation: "eom-ma son-ma-si-ya",
+        category: 'taste-compliment',
+        level: 'advanced',
+        authentic: true,
+        usage_context: 'praising_taste',
+        menu_connection: `맛있는 ${menu}을/를 먹고 하는 최고의 칭찬`
+      },
+      {
+        korean: `${menu} 먹고 싶다`,
+        meaning: `I want to eat ${menu}`,
+        pronunciation: `${menu} meok-go sip-da`,
+        category: 'food-craving',
+        level: 'beginner',
+        authentic: true,
+        usage_context: 'expressing_craving',
+        menu_connection: `${menu}에 대한 직접적인 욕구 표현`
+      }
+    ];
+
+    const dramaExpressions = [
+      {
+        korean: "진짜 대박이다!",
+        meaning: "This is really amazing!",
+        pronunciation: "jin-jja dae-ba-gi-da",
+        category: 'drama-reaction',
+        level: 'intermediate',
+        authentic: true,
+        usage_context: 'amazement',
+        drama_connection: `"${drama}" 같은 드라마를 보고 하는 감탄사`
+      },
+      {
+        korean: "어떻게 이럴 수 있어?",
+        meaning: "How can this be happening?",
+        pronunciation: "eo-tteo-ke i-reol su i-sseo",
+        category: 'drama-shock',
+        level: 'intermediate',
+        authentic: true,
+        usage_context: 'disbelief',
+        drama_connection: `드라마의 반전 상황에서 자주 사용`
+      },
+      {
+        korean: "정말 감동적이야",
+        meaning: "It's really touching",
+        pronunciation: "jeong-mal gam-dong-jeok-i-ya",
+        category: 'emotion-expression',
+        level: 'intermediate',
+        authentic: true,
+        usage_context: 'moved_emotionally',
+        drama_connection: `감동적인 드라마 장면을 보고 하는 말`
+      }
+    ];
+
+    return [...foodExpressions, ...dramaExpressions];
   }
 
   private generateOptimizedTravelData(drama: string): any[] {
