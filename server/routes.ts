@@ -6,6 +6,23 @@ import { insertPostSchema, insertCommentSchema, insertSearchSchema, loginSchema,
 import { z } from "zod";
 import passport from "passport";
 import { apiClient } from "./apiClient";
+import { identifyKoreanFood } from "./gemini";
+import multer from "multer";
+
+// Configure multer for image uploads
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10MB limit
+  },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype.startsWith('image/')) {
+      cb(null, true);
+    } else {
+      cb(null, false);
+    }
+  },
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -278,6 +295,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Cache management endpoints
+  // Image analysis endpoint for menu identification
+  app.post('/api/analyze-image', upload.single('image'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No image file provided" });
+      }
+
+      console.log(`📸 Analyzing uploaded image: ${req.file.originalname} (${req.file.size} bytes)`);
+      
+      // Use Gemini to identify the Korean food in the image
+      const identifiedMenu = await identifyKoreanFood(req.file.buffer, req.file.mimetype);
+      
+      if (!identifiedMenu) {
+        return res.status(400).json({ message: "Could not identify Korean food in the image" });
+      }
+
+      console.log(`✅ Image analysis complete: Identified as "${identifiedMenu}"`);
+      
+      res.json({
+        success: true,
+        identifiedMenu: identifiedMenu,
+        originalFilename: req.file.originalname
+      });
+    } catch (error) {
+      console.error("❌ Error analyzing image:", error);
+      res.status(500).json({ message: "Failed to analyze image" });
+    }
+  });
+
   app.get('/api/cache/stats', async (req, res) => {
     try {
       const stats = apiClient.getCacheStats();

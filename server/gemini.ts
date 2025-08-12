@@ -187,3 +187,44 @@ export async function generateKoreanExpressions(drama: string): Promise<any[]> {
     return [];
   }
 }
+
+export async function identifyKoreanFood(imageBuffer: Buffer, mimeType: string): Promise<string> {
+  try {
+    const contents = [
+      {
+        inlineData: {
+          data: imageBuffer.toString("base64"),
+          mimeType: mimeType,
+        },
+      },
+      `이 이미지에 있는 한국 음식을 정확히 식별해주세요.
+
+다음 중 하나의 메뉴 이름으로만 응답해주세요:
+- 김밥
+- 냉면  
+- 비빔밥
+- 김치찌개
+- 라면
+- 떡볶이
+- 불고기
+- 치킨
+- 삼겹살
+
+만약 위 메뉴 중 해당하는 것이 없다면, 가장 비슷한 한국 음식의 정확한 이름을 한 단어로 응답해주세요.
+
+응답 형식: 메뉴이름만 (예: "김밥", "냉면")`,
+    ];
+
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-pro",
+      contents: contents,
+    });
+
+    const result = response.text?.trim() || "";
+    console.log(`🍽️ Image analysis result: "${result}"`);
+    return result;
+  } catch (error) {
+    console.error("❌ Error identifying Korean food:", error);
+    throw error;
+  }
+}

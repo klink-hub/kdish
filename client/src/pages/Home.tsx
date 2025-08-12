@@ -1,6 +1,6 @@
 import { Navigation } from '@/components/Navigation';
 import { HeroSection } from '@/components/HeroSection';
-import { SearchForm } from '@/components/SearchForm';
+import { SearchFormWithImage } from '@/components/SearchFormWithImage';
 import { ActionCards } from '@/components/ActionCards';
 import { BulletinBoards } from '@/components/BulletinBoards';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -14,7 +14,10 @@ export default function Home() {
       <HeroSection />
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <SearchForm />
+        <SearchFormWithImage onSearchResults={(results) => {
+          // Navigate to recipe page with results
+          window.location.href = `/recipes?search=${encodeURIComponent(results.menu || '')}&drama=${encodeURIComponent(results.drama || '')}&hasResults=true`;
+        }} />
         <ActionCards />
         <BulletinBoards />
       </main>

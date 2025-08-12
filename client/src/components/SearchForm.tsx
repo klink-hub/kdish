@@ -4,10 +4,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Search, Zap, Database } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Search, Zap, Database, Camera } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
+import { ImageUploader } from './ImageUploader';
 
 // Function to generate sample suggestions based on search terms
 function generateSuggestions(drama: string, menu: string) {
@@ -38,6 +40,7 @@ export function SearchForm() {
   const [drama, setDrama] = useState('');
   const [menu, setMenu] = useState('');
   const [useStreaming, setUseStreaming] = useState(false);
+  const [isAnalyzingImage, setIsAnalyzingImage] = useState(false);
   const [streamingResults, setStreamingResults] = useState<{
     recipes: any[];
     expressions: any[];
@@ -179,7 +182,10 @@ export function SearchForm() {
 
   const searchMutation = useMutation({
     mutationFn: async (data: { drama: string; menu: string; userId?: string }) => {
-      return await apiRequest('POST', '/api/search', data);
+      return await apiRequest('/api/search', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
     },
     onSuccess: (data, variables) => {
       toast({
@@ -187,28 +193,8 @@ export function SearchForm() {
         description: `${variables.drama} - ${variables.menu}`,
       });
       
-      // Check if the response includes enhanced results from external APIs
-      if (data.results) {
-        // Use external API results
-        const suggestions = {
-          recipes: data.results.recipes.map((r: any) => r.name || r.title || '레시피'),
-          expressions: data.results.expressions.map((e: any) => e.expression || e.name || '표현'),
-          travels: data.results.travels.map((t: any) => t.name || t.location || '촬영지')
-        };
-        setSearchResults({
-          drama: variables.drama,
-          menu: variables.menu,
-          suggestions
-        });
-      } else {
-        // Fallback to local generation
-        const suggestions = generateSuggestions(variables.drama, variables.menu);
-        setSearchResults({
-          drama: variables.drama,
-          menu: variables.menu,
-          suggestions
-        });
-      }
+      // Use the search results directly - onSearchResults handles navigation
+      onSearchResults(data);
     },
     onError: (error) => {
       console.error('Search failed:', error);
@@ -219,6 +205,49 @@ export function SearchForm() {
       });
     },
   });
+
+  const imageAnalysisMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append('image', file);
+      
+      const response = await fetch('/api/analyze-image', {
+        method: 'POST',
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to analyze image');
+      }
+      
+      return response.json();
+    },
+    onSuccess: (data) => {
+      const identifiedMenu = data.identifiedMenu;
+      setMenu(identifiedMenu);
+      toast({
+        title: "이미지 분석 완료",
+        description: `"${identifiedMenu}"로 식별되었습니다.`,
+      });
+    },
+    onError: (error) => {
+      console.error('Image analysis error:', error);
+      toast({
+        title: "이미지 분석 실패",
+        description: "이미지에서 음식을 식별할 수 없습니다. 다른 이미지를 시도해보세요.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleImageAnalyze = useCallback(async (file: File) => {
+    setIsAnalyzingImage(true);
+    try {
+      await imageAnalysisMutation.mutateAsync(file);
+    } finally {
+      setIsAnalyzingImage(false);
+    }
+  }, [imageAnalysisMutation]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
