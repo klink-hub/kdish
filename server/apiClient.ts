@@ -131,6 +131,7 @@ class APIClient {
       console.log(`🔍 Fast path check: Looking for predefined recipes for "${menu}"`);
       const predefinedRecipes = this.getKoreanRecipes(menu, drama);
       console.log(`🔍 Fast path result:`, predefinedRecipes?.length || 0, 'recipes found');
+      console.log(`🔍 Debug - Menu exact match: "${menu}", Available keys:`, Object.keys(this.getRecipeDatabase()).slice(0, 10));
       
       if (predefinedRecipes && predefinedRecipes.length > 0) {
         console.log(`⚡ Fast path activated: Found ${predefinedRecipes.length} predefined recipes for "${menu}", skipping AI calls`);
@@ -534,11 +535,105 @@ class APIClient {
           authentic: true,
           ingredients: ['함흥냉면 사리', '회', '오이', '배', '무', '고추장', '식초', '마늘']
         }
+      ],
+      // 개별 메뉴 키워드 추가 (사용자가 구체적인 이름으로 검색할 때)
+      '함흥냉면': [
+        {
+          name: '함흥냉면',
+          type: 'regional',
+          drama: drama,
+          description: '감자 전분으로 만든 쫄깃한 함흥 냉면입니다.',
+          difficulty: 'medium',
+          time: '35분',
+          authentic: true,
+          ingredients: ['함흥냉면 사리', '회', '오이', '배', '무', '고추장', '식초', '마늘']
+        }
+      ],
+      '물냉면': [
+        {
+          name: '물냉면',
+          type: 'traditional',
+          drama: drama,
+          description: '시원한 육수와 쫄깃한 메밀면의 정통 물냉면입니다.',
+          difficulty: 'medium',
+          time: '40분',
+          authentic: true,
+          ingredients: ['냉면 사리', '냉면 육수', '오이', '배', '삶은 달걀', '소고기 편육', '식초', '겨자']
+        }
+      ],
+      '비빔냉면': [
+        {
+          name: '비빔냉면',
+          type: 'spicy',
+          drama: drama,
+          description: '매콤달콤한 양념에 비빈 비빔냉면입니다.',
+          difficulty: 'medium',
+          time: '30분',
+          authentic: true,
+          ingredients: ['냉면 사리', '고추장', '식초', '설탕', '오이', '배', '삶은 달걀', '참기름']
+        }
+      ],
+      '기본김밥': [
+        {
+          name: '기본김밥',
+          type: 'basic',
+          drama: drama,
+          description: '김, 계란말이, 당근채, 단무지로 만든 정통 기본 김밥입니다.',
+          difficulty: 'easy',
+          time: '20분',
+          authentic: true,
+          ingredients: ['김', '계란말이', '당근채', '단무지']
+        }
+      ],
+      '참치김밥': [
+        {
+          name: '참치김밥',
+          type: 'popular',
+          drama: drama,
+          description: '기본 김밥에 참치와 마요네즈를 넣은 김밥입니다.',
+          difficulty: 'easy',
+          time: '25분',
+          authentic: true,
+          ingredients: ['김', '계란말이', '당근채', '단무지', '참치', '마요네즈']
+        }
+      ],
+      '야채김밥': [
+        {
+          name: '야채김밥',
+          type: 'healthy',
+          drama: drama,
+          description: '기본 김밥에 시금치와 우엉을 추가한 야채 김밥입니다.',
+          difficulty: 'easy',
+          time: '25분',
+          authentic: true,
+          ingredients: ['김', '계란말이', '당근채', '단무지', '시금치', '우엉']
+        }
       ]
     };
 
     // Return predefined Korean recipes directly
     return recipeDatabase[menu] || [];
+  }
+
+  // Helper method to get recipe database keys for debugging
+  private getRecipeDatabase(): Record<string, any[]> {
+    return {
+      '라면': [],
+      '떡볶이': [],
+      '김치찌개': [],
+      '비빔밥': [],
+      '불고기': [],
+      '김밥': [],
+      '치킨': [],
+      '삼겹살': [],
+      '냉면': [],
+      '함흥냉면': [],
+      '물냉면': [],
+      '비빔냉면': [],
+      '기본김밥': [],
+      '참치김밥': [],
+      '야채김밥': []
+    };
   }
 
   // Optimized local data generation (fallback)

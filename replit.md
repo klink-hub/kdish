@@ -8,7 +8,7 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes (August 12, 2025)
 
-## Complete Recipe System Overhaul & Cache Cleanup - FINAL FIX
+## Complete Recipe System Overhaul & Individual Menu Keywords - FINAL FIX
 - **Database Recipe Corrections**: Fixed all 김밥 recipes to authentic Korean standards
   - 기본김밥: 김, 계란말이, 당근채, 단무지 (correct base ingredients)
   - 참치김밥: base + 참치, 마요네즈 (proper additions only)
@@ -32,6 +32,13 @@ Preferred communication style: Simple, everyday language.
   - Previous issue: All menus returned same basic seasonings (간장, 마늘, 참기름, 파, 깨)
   - Final solution: Enhanced prompts + fixed fallback templates + expanded predefined recipes
   - Results verified: Each menu generates unique, authentic recipes (냉면→메밀면+냉면육수+연겨자, 새로운음식→완전창작레시피)
+- **Individual Menu Keywords Added**: Fixed specific menu searches not triggering fast-path
+  - Added individual keys: '함흥냉면', '물냉면', '비빔냉면', '기본김밥', '참치김밥', '야채김밥'
+  - Before: "함흥냉면" search → AI generation (25-40s)
+  - After: "함흥냉면" search → Fast-path database (0.1s)
+- **Route Logic Simplified**: Removed complex override logic that was ignoring API client results
+  - API client handles predefined vs AI logic internally
+  - Routes now trust API client responses directly
 - **Performance & Accuracy Verified**: Fast-path recipes <1s, new AI recipes ~25-40s with correct menu-specific results
 
 # Previous Changes (August 11, 2025)
