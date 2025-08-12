@@ -8,6 +8,16 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes (August 12, 2025)
 
+## Recipe Accuracy Enhancement - Authentic Korean Ingredients
+- **떡볶이 Recipe Updated**: Changed from generic to authentic Korean recipe using provided ingredient list
+  - Updated description: "고추장 베이스" → "간장 베이스" (soy sauce based)
+  - Corrected ingredients to match authentic Korean recipe: 떡볶이 주재료 500g, 간장 2큰술, 마늘 3쪽, 참기름 1큰술, 파 2대, 깨 1큰술, 설탕 1큰술, 후추 약간
+  - Fixed ingredient naming for authenticity and clarity
+- **Single Recipe Display**: Confirmed each menu shows only one representative recipe
+  - Predefined recipes return first item only
+  - AI-generated recipes save and return first item only
+  - Client displays properly with no duplicates
+
 ## Complete Recipe System Overhaul & Individual Menu Keywords - FINAL FIX
 - **Database Recipe Corrections**: Fixed all 김밥 recipes to authentic Korean standards
   - 기본김밥: 김, 계란말이, 당근채, 단무지 (correct base ingredients)
