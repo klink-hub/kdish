@@ -237,51 +237,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Save search to database for history tracking
       const search = await storage.saveSearch(searchData);
       
-      // 1. First check API client for built-in Korean recipes
+      // Use API client for all recipe searches (handles both predefined and AI generation)
       console.log(`🔍 Checking for built-in Korean recipes for "${menu}"`);
       const apiResults = await apiClient.searchKoreanContent(drama, menu);
-      let recipes = apiResults.recipes;
       
-      // 2. If no built-in recipes found, check for saved AI recipes
-      if (!recipes || recipes.length === 0 || recipes[0].name.includes('클래식 버전')) {
-        const savedRecipes = await storage.getAIRecipesByMenu(menu);
-        
-        if (savedRecipes.length > 0) {
-          console.log(`✅ Found ${savedRecipes.length} saved AI recipes for "${menu}"`);
-          recipes = savedRecipes.map(recipe => ({
-            name: recipe.recipeName,
-            type: recipe.type,
-            description: recipe.description,
-            difficulty: recipe.difficulty,
-            time: recipe.time,
-            ingredients: recipe.ingredients,
-            authentic: recipe.authentic
-          }));
-        } else {
-          // 3. Save AI-generated recipes for future use (only if they were newly generated)
-          if (recipes && recipes.length > 0 && recipes[0].name.includes('클래식 버전')) {
-            try {
-              const recipesToSave = recipes.map(recipe => ({
-                menuName: menu,
-                recipeName: recipe.name,
-                type: recipe.type,
-                description: recipe.description,
-                difficulty: recipe.difficulty,
-                time: recipe.time,
-                ingredients: recipe.ingredients,
-                authentic: recipe.authentic || true
-              }));
-              
-              await storage.saveAIRecipes(recipesToSave);
-              console.log(`💾 Saved ${recipes.length} new AI recipes for "${menu}"`);
-            } catch (saveError) {
-              console.error(`⚠️ Failed to save AI recipes:`, saveError);
-            }
-          }
-        }
-      } else {
-        console.log(`✅ Found built-in Korean recipes for "${menu}"`);
-      }
+      // Trust the API client result - it handles predefined vs AI logic internally
+      const recipes = apiResults.recipes;
       
       // Get other content (expressions, travels) using API client
       const [expressions, travels] = await Promise.all([
