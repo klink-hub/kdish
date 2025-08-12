@@ -39,6 +39,10 @@ Preferred communication style: Simple, everyday language.
 - **Route Logic Simplified**: Removed complex override logic that was ignoring API client results
   - API client handles predefined vs AI logic internally
   - Routes now trust API client responses directly
+- **Menu System Simplified**: Each category now returns single representative recipe
+  - 김밥 → 기본김밥 only (김, 계란말이, 당근채, 단무지)
+  - 냉면 → 함흥냉면 only (함흥냉면 사리, 회, 오이, 배, 무, 고추장, 식초, 마늘)
+  - Eliminates user confusion from multiple similar recipes
 - **Performance & Accuracy Verified**: Fast-path recipes <1s, new AI recipes ~25-40s with correct menu-specific results
 
 # Previous Changes (August 11, 2025)
