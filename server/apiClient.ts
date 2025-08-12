@@ -127,7 +127,26 @@ class APIClient {
     // In production, replace these with actual Korean content APIs
     
     try {
-      // Simulate parallel API calls for different content types
+      // Check if this is a predefined Korean recipe first for faster response
+      console.log(`🔍 Fast path check: Looking for predefined recipes for "${menu}"`);
+      const predefinedRecipes = this.getKoreanRecipes(menu, drama);
+      console.log(`🔍 Fast path result:`, predefinedRecipes?.length || 0, 'recipes found');
+      
+      if (predefinedRecipes && predefinedRecipes.length > 0) {
+        console.log(`⚡ Fast path activated: Found ${predefinedRecipes.length} predefined recipes for "${menu}", skipping AI calls`);
+        // For predefined recipes, use simpler expressions to avoid slow Gemini calls
+        const result = {
+          recipes: predefinedRecipes,
+          expressions: this.generateOptimizedExpressions(drama),
+          travels: this.generateOptimizedTravelData(drama)
+        };
+        
+        searchCache.setWithCustomTTL(cacheKey, result, 1800);
+        return result;
+      }
+
+      // For new menus, use full AI generation
+      console.log(`🤖 Full AI path: Generating all content for new menu "${menu}"`);
       const [recipes, expressions, travels] = await Promise.all([
         this.searchRecipes(menu, drama),
         this.searchDramaExpressions(drama),
@@ -171,11 +190,9 @@ class APIClient {
       // Check recipeDatabase directly for faster lookup
       const predefinedRecipes = this.getKoreanRecipes(menu, drama);
       
-      console.log(`🔍 Debug: predefinedRecipes for "${menu}":`, JSON.stringify(predefinedRecipes, null, 2));
-      
-      // If predefined recipes found, return them immediately
+      // If predefined recipes found, return them immediately WITHOUT further processing
       if (predefinedRecipes && predefinedRecipes.length > 0) {
-        console.log(`✅ Found predefined Korean recipes for "${menu}"`);
+        console.log(`✅ Found ${predefinedRecipes.length} predefined Korean recipes for "${menu}" - returning immediately`);
         return predefinedRecipes;
       }
 
@@ -203,24 +220,22 @@ class APIClient {
     const cacheKey = generateCacheKey.expressions(drama);
     
     try {
-      // Try Gemini AI first for authentic expressions
-      try {
-        const { generateKoreanExpressions } = await import('./gemini');
-        console.log(`🤖 Calling Gemini API for expressions in "${drama}"`);
-        
-        const aiExpressions = await generateKoreanExpressions(drama);
-        if (aiExpressions && aiExpressions.length > 0) {
-          console.log(`✅ Gemini generated ${aiExpressions.length} expressions for "${drama}"`);
-          return aiExpressions;
-        }
-      } catch (error) {
-        console.error(`❌ Gemini expressions failed for "${drama}":`, error);
+      // Try Gemini AI only once for authentic expressions
+      const { generateKoreanExpressions } = await import('./gemini');
+      console.log(`🤖 Calling Gemini API for expressions in "${drama}"`);
+      
+      const aiExpressions = await generateKoreanExpressions(drama);
+      if (aiExpressions && aiExpressions.length > 0) {
+        console.log(`✅ Gemini generated ${aiExpressions.length} expressions for "${drama}"`);
+        return aiExpressions;
       }
-
-      // Fallback to optimized template expressions
-      console.log(`⚠️ Using fallback expressions for "${drama}"`);
+      
+      // Only fallback if AI completely fails
+      console.log(`⚠️ No AI expressions generated, using fallback for "${drama}"`);
       return this.generateOptimizedExpressions(drama);
     } catch (error) {
+      console.error(`❌ Gemini expressions failed for "${drama}":`, error);
+      console.log(`⚠️ Using fallback expressions for "${drama}"`);
       return this.generateOptimizedExpressions(drama);
     }
   }
