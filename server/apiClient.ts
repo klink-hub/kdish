@@ -286,11 +286,11 @@ class APIClient {
           name: '전통 떡볶이',
           type: 'traditional',
           drama: drama,
-          description: '간장 베이스의 전통적인 한국 떡볶이 레시피입니다.',
+          description: '고추장 베이스의 전통적인 한국 떡볶이 레시피입니다.',
           difficulty: 'medium',
           time: '25분',
           authentic: true,
-          ingredients: ['떡볶이 주재료 500g', '간장 2큰술', '마늘 3쪽', '참기름 1큰술', '파 2대', '깨 1큰술', '설탕 1큰술', '후추 약간']
+          ingredients: ['떡볶이 주재료 500g', '고추장 3큰술', '간장 2큰술', '마늘 3쪽', '참기름 1큰술', '파 2대', '깨 1큰술', '설탕 1큰술', '후추 약간']
         },
         {
           name: '로제 떡볶이',

@@ -10,9 +10,9 @@ Preferred communication style: Simple, everyday language.
 
 ## Recipe Accuracy Enhancement - Authentic Korean Ingredients
 - **떡볶이 Recipe Updated**: Changed from generic to authentic Korean recipe using provided ingredient list
-  - Updated description: "고추장 베이스" → "간장 베이스" (soy sauce based)
-  - Corrected ingredients to match authentic Korean recipe: 떡볶이 주재료 500g, 간장 2큰술, 마늘 3쪽, 참기름 1큰술, 파 2대, 깨 1큰술, 설탕 1큰술, 후추 약간
-  - Fixed ingredient naming for authenticity and clarity
+  - Corrected description: maintained "고추장 베이스" (gochujang-based) for authenticity
+  - Updated ingredients to match authentic Korean recipe: 떡볶이 주재료 500g, 고추장 3큰술, 간장 2큰술, 마늘 3쪽, 참기름 1큰술, 파 2대, 깨 1큰술, 설탕 1큰술, 후추 약간
+  - Added gochujang as primary seasoning, kept soy sauce as secondary flavor enhancer
 - **Single Recipe Display**: Confirmed each menu shows only one representative recipe
   - Predefined recipes return first item only
   - AI-generated recipes save and return first item only
