@@ -290,7 +290,7 @@ class APIClient {
           difficulty: 'medium',
           time: '25분',
           authentic: true,
-          ingredients: ['떡 300g', '고추장 3큰술', '설탕 1큰술', '어묵', '양파', '대파']
+          ingredients: ['떡볶이용 떡 300g', '고추장 3큰술', '설탕 1큰술', '어묵', '양파', '대파']
         },
         {
           name: '로제 떡볶이',
