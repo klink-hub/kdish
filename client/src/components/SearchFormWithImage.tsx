@@ -166,20 +166,6 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
                   data-testid="input-menu"
                 />
                 
-                {/* 테스트용 빨간색 박스 */}
-                <div style={{ 
-                  backgroundColor: 'red', 
-                  height: '50px', 
-                  width: '100%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'white',
-                  fontWeight: 'bold'
-                }}>
-                  테스트: 이 빨간색 박스가 보이나요?
-                </div>
-                
                 {/* 이미지 업로드 영역 - 텍스트 입력 아래에 배치 */}
                 <div 
                   className="w-full rounded-lg p-4 text-center cursor-pointer"
@@ -238,7 +224,6 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
                     <div style={{ color: 'white' }}>
                       <p className="font-bold text-lg">🖼️ 이미지로 메뉴 식별</p>
                       <p className="text-sm">이 영역을 클릭한 후 Ctrl+V로 이미지 붙여넣기</p>
-                      <p className="text-xs">또는 이미지 파일을 드래그&드롭</p>
                     </div>
                   </div>
                 </div>
@@ -246,18 +231,6 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
             </div>
           </div>
 
-          <div className="space-y-3">
-            <div className="text-xs text-blue-600 bg-blue-50 px-3 py-2 rounded border">
-              💡 <strong>사용 팁:</strong> 메뉴 입력란 옆 파란색 박스를 클릭한 후 Ctrl+V로 이미지 붙여넣기 가능
-            </div>
-            
-            <ImageUploader
-              onImageAnalyze={handleImageAnalyze}
-              isAnalyzing={isAnalyzingImage || imageAnalysisMutation.isPending}
-              className="border-gray-200"
-            />
-          </div>
-          
           <Button 
             type="submit" 
             className="w-full bg-red-600 hover:bg-red-700 text-white py-3"
