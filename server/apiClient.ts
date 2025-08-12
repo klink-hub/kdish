@@ -245,7 +245,7 @@ class APIClient {
     }
   }
 
-  // Direct Korean recipe lookup
+  // Direct Korean recipe lookup - Returns only ONE representative recipe per menu
   private getKoreanRecipes(menu: string, drama: string): any[] {
     const recipeDatabase: Record<string, any[]> = {
       '라면': [
@@ -524,7 +524,9 @@ class APIClient {
     };
 
     // Return predefined Korean recipes directly
-    return recipeDatabase[menu] || [];
+    // Return only the FIRST (representative) recipe for each menu
+    const recipes = recipeDatabase[menu] || [];
+    return recipes.length > 0 ? [recipes[0]] : [];
   }
 
   // Helper method to get recipe database keys for debugging
@@ -554,16 +556,17 @@ class APIClient {
       const savedRecipes = await storage.getAIRecipesByMenu(menu);
       
       if (savedRecipes.length > 0) {
-        console.log(`✅ Found ${savedRecipes.length} saved AI recipes for "${menu}"`);
-        return savedRecipes.map(recipe => ({
-          name: recipe.recipeName,
-          type: recipe.type,
-          description: recipe.description,
-          difficulty: recipe.difficulty,
-          time: recipe.time,
-          ingredients: recipe.ingredients,
-          authentic: recipe.authentic
-        }));
+        console.log(`✅ Found ${savedRecipes.length} saved AI recipes for "${menu}", returning first one only`);
+        const firstRecipe = savedRecipes[0];
+        return [{
+          name: firstRecipe.recipeName,
+          type: firstRecipe.type,
+          description: firstRecipe.description,
+          difficulty: firstRecipe.difficulty,
+          time: firstRecipe.time,
+          ingredients: firstRecipe.ingredients,
+          authentic: firstRecipe.authentic
+        }];
       }
     } catch (error) {
       console.log(`⚠️ Failed to check saved recipes: ${error}`);
@@ -573,31 +576,32 @@ class APIClient {
     console.log(`🤖 Generating AI recipes for new menu: "${menu}"`);
     const aiRecipes = await this.generateAIRecipes(menu, drama);
     if (aiRecipes && aiRecipes.length > 0) {
-      console.log(`✅ Successfully generated ${aiRecipes.length} AI recipes for "${menu}"`);
+      console.log(`✅ Successfully generated ${aiRecipes.length} AI recipes for "${menu}", using first one only`);
       
-      // AI 생성 레시피를 데이터베이스에 저장
+      // 첫 번째 레시피만 저장 (대표 레시피)
+      const firstRecipe = aiRecipes[0];
       try {
-        console.log(`💾 Attempting to save ${aiRecipes.length} AI recipes for "${menu}"`);
+        console.log(`💾 Saving one representative AI recipe for "${menu}"`);
         const { storage } = await import('./storage');
-        const recipesToSave = aiRecipes.map(recipe => ({
+        const recipeToSave = {
           menuName: menu,
-          recipeName: recipe.name,
-          type: recipe.type,
-          description: recipe.description,
-          difficulty: recipe.difficulty,
-          time: recipe.time,
-          ingredients: recipe.ingredients,
-          authentic: recipe.authentic || true
-        }));
+          recipeName: firstRecipe.name,
+          type: firstRecipe.type,
+          description: firstRecipe.description,
+          difficulty: firstRecipe.difficulty,
+          time: firstRecipe.time,
+          ingredients: firstRecipe.ingredients,
+          authentic: firstRecipe.authentic || true
+        };
         
-        console.log(`💾 Saving recipes:`, recipesToSave);
-        const savedRecipes = await storage.saveAIRecipes(recipesToSave);
-        console.log(`✅ Successfully saved ${savedRecipes.length} AI recipes to database for "${menu}"`);
+        console.log(`💾 Saving recipe:`, recipeToSave);
+        const savedRecipes = await storage.saveAIRecipes([recipeToSave]);
+        console.log(`✅ Successfully saved 1 representative AI recipe to database for "${menu}"`);
       } catch (error) {
         console.error(`❌ Failed to save AI recipes to database:`, error);
       }
       
-      return aiRecipes;
+      return [firstRecipe]; // 첫 번째 레시피만 반환
     }
 
     // 최후 기본 템플릿 (AI 생성도 실패한 경우)
