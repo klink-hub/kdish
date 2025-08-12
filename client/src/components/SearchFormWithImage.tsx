@@ -166,10 +166,29 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
                   data-testid="input-menu"
                 />
                 
+                {/* 테스트용 빨간색 박스 */}
+                <div style={{ 
+                  backgroundColor: 'red', 
+                  height: '50px', 
+                  width: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: 'white',
+                  fontWeight: 'bold'
+                }}>
+                  테스트: 이 빨간색 박스가 보이나요?
+                </div>
+                
                 {/* 이미지 업로드 영역 - 텍스트 입력 아래에 배치 */}
                 <div 
-                  className="w-full border-4 border-dashed border-blue-400 bg-blue-100 rounded-lg p-4 text-center transition-all duration-200 hover:border-blue-600 hover:bg-blue-200 cursor-pointer"
-                  style={{ backgroundColor: '#dbeafe', borderColor: '#3b82f6' }}
+                  className="w-full rounded-lg p-4 text-center cursor-pointer"
+                  style={{ 
+                    backgroundColor: '#3b82f6', 
+                    border: '4px dashed #1e40af',
+                    minHeight: '120px',
+                    color: 'white'
+                  }}
                   onDrop={(e) => {
                     e.preventDefault();
                     const files = Array.from(e.dataTransfer.files);
@@ -215,11 +234,11 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
                   tabIndex={0}
                 >
                   <div className="space-y-2">
-                    <Camera className="w-8 h-8 mx-auto text-blue-600" />
-                    <div className="text-blue-800">
+                    <Camera className="w-8 h-8 mx-auto text-white" />
+                    <div style={{ color: 'white' }}>
                       <p className="font-bold text-lg">🖼️ 이미지로 메뉴 식별</p>
                       <p className="text-sm">이 영역을 클릭한 후 Ctrl+V로 이미지 붙여넣기</p>
-                      <p className="text-xs text-blue-600">또는 이미지 파일을 드래그&드롭</p>
+                      <p className="text-xs">또는 이미지 파일을 드래그&드롭</p>
                     </div>
                   </div>
                 </div>
