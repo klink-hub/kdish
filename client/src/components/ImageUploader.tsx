@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Upload, Camera, FileImage, Loader2 } from 'lucide-react';
@@ -11,6 +11,7 @@ interface ImageUploaderProps {
 
 export function ImageUploader({ onImageAnalyze, isAnalyzing, className }: ImageUploaderProps) {
   const [dragActive, setDragActive] = useState(false);
+  const [pasteSupported, setPasteSupported] = useState(false);
 
   const handleDrag = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -44,6 +45,35 @@ export function ImageUploader({ onImageAnalyze, isAnalyzing, className }: ImageU
     }
   }, [onImageAnalyze]);
 
+  const handlePaste = useCallback((e: ClipboardEvent) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      if (item.type.startsWith('image/')) {
+        const file = item.getAsFile();
+        if (file) {
+          onImageAnalyze(file);
+          e.preventDefault();
+          break;
+        }
+      }
+    }
+  }, [onImageAnalyze]);
+
+  useEffect(() => {
+    // Check if paste is supported
+    setPasteSupported('clipboard' in navigator);
+    
+    // Add paste event listener
+    document.addEventListener('paste', handlePaste);
+    
+    return () => {
+      document.removeEventListener('paste', handlePaste);
+    };
+  }, [handlePaste]);
+
   return (
     <Card className={`${className} border-2 border-dashed transition-colors ${
       dragActive ? 'border-red-500 bg-red-50' : 'border-gray-300 hover:border-red-400'
@@ -65,7 +95,9 @@ export function ImageUploader({ onImageAnalyze, isAnalyzing, className }: ImageU
           <div className="space-y-3">
             <div className="flex items-center justify-center space-x-2 text-gray-600">
               <FileImage className="w-5 h-5" />
-              <span className="text-sm">음식 사진을 드래그하거나 클릭하여 업로드</span>
+              <span className="text-sm">
+                음식 사진을 드래그, 클릭하여 업로드{pasteSupported && ' 또는 Ctrl+V로 붙여넣기'}
+              </span>
             </div>
 
             <div className="flex space-x-2">
@@ -112,7 +144,7 @@ export function ImageUploader({ onImageAnalyze, isAnalyzing, className }: ImageU
             </div>
 
             <p className="text-xs text-center text-gray-500">
-              JPG, PNG, WebP • 최대 10MB
+              JPG, PNG, WebP • 최대 10MB{pasteSupported && ' • Ctrl+V 붙여넣기 지원'}
             </p>
           </div>
         )}

@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,6 +21,7 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
   const [drama, setDrama] = useState('');
   const [menu, setMenu] = useState('');
   const [isAnalyzingImage, setIsAnalyzingImage] = useState(false);
+  const menuInputRef = useRef<HTMLInputElement>(null);
 
   const searchMutation = useMutation({
     mutationFn: async (data: { drama: string; menu: string; userId?: string }) => {
@@ -100,6 +101,27 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
     }
   }, [imageAnalysisMutation]);
 
+  const handleMenuInputPaste = useCallback((e: React.ClipboardEvent<HTMLInputElement>) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      if (item.type.startsWith('image/')) {
+        const file = item.getAsFile();
+        if (file) {
+          e.preventDefault();
+          handleImageAnalyze(file);
+          toast({
+            title: "이미지 붙여넣기 완료",
+            description: "클립보드의 이미지를 분석 중입니다.",
+          });
+          break;
+        }
+      }
+    }
+  }, [handleImageAnalyze, toast]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -152,11 +174,13 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
               </Label>
               <div className="relative">
                 <Input
+                  ref={menuInputRef}
                   id="menu"
                   type="text"
-                  placeholder="메뉴 이름을 입력하거나 아래 이미지 업로드로 자동 식별"
+                  placeholder="메뉴 이름을 입력하거나 Ctrl+V로 이미지 붙여넣기"
                   value={menu}
                   onChange={(e) => setMenu(e.target.value)}
+                  onPaste={handleMenuInputPaste}
                   className="transition-all duration-200 focus:ring-2 focus:ring-red-500 focus:border-transparent pr-12"
                   data-testid="input-menu"
                 />
