@@ -101,25 +101,60 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
     }
   }, [imageAnalysisMutation]);
 
-  const handleMenuInputPaste = useCallback((e: React.ClipboardEvent<HTMLInputElement>) => {
-    const items = e.clipboardData?.items;
-    if (!items) return;
+  const handleMenuInputPaste = useCallback(async (e: React.ClipboardEvent<HTMLInputElement>) => {
+    console.log('Paste event triggered on menu input');
     
-    for (let i = 0; i < items.length; i++) {
-      const item = items[i];
-      if (item.type.startsWith('image/')) {
-        const file = item.getAsFile();
-        if (file) {
-          e.preventDefault();
-          handleImageAnalyze(file);
-          toast({
-            title: "이미지 붙여넣기 완료",
-            description: "클립보드의 이미지를 분석 중입니다.",
-          });
-          break;
+    // Check for clipboard items first
+    const items = e.clipboardData?.items;
+    if (items) {
+      console.log('Clipboard items found:', items.length);
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        console.log('Item type:', item.type);
+        if (item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (file) {
+            console.log('Image file found in clipboard:', file.name, file.size);
+            e.preventDefault();
+            handleImageAnalyze(file);
+            toast({
+              title: "이미지 붙여넣기 완료",
+              description: "클립보드의 이미지를 분석 중입니다.",
+            });
+            return;
+          }
         }
       }
     }
+
+    // Try navigator.clipboard API as fallback
+    try {
+      if (navigator.clipboard && navigator.clipboard.read) {
+        console.log('Trying navigator.clipboard.read()');
+        const clipboardItems = await navigator.clipboard.read();
+        for (const clipboardItem of clipboardItems) {
+          for (const type of clipboardItem.types) {
+            console.log('Clipboard API type:', type);
+            if (type.startsWith('image/')) {
+              const blob = await clipboardItem.getType(type);
+              const file = new File([blob], 'pasted-image.png', { type });
+              console.log('Image from clipboard API:', file.size);
+              e.preventDefault();
+              handleImageAnalyze(file);
+              toast({
+                title: "이미지 붙여넣기 완료",
+                description: "클립보드의 이미지를 분석 중입니다.",
+              });
+              return;
+            }
+          }
+        }
+      }
+    } catch (error) {
+      console.log('Clipboard API failed:', error);
+    }
+    
+    console.log('No image found in clipboard');
   }, [handleImageAnalyze, toast]);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -170,21 +205,22 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
             <div className="space-y-2">
               <Label htmlFor="menu" className="text-sm font-medium flex items-center gap-2">
                 <span>{t('form.menuLabel')}</span>
-                <span className="text-xs text-gray-500">(직접 입력 또는 이미지로 식별)</span>
+                <span className="text-xs text-gray-500">(직접 입력 또는 Ctrl+V로 이미지 붙여넣기)</span>
               </Label>
               <div className="relative">
                 <Input
                   ref={menuInputRef}
                   id="menu"
                   type="text"
-                  placeholder="메뉴 이름을 입력하거나 Ctrl+V로 이미지 붙여넣기"
+                  placeholder="메뉴 이름 입력 또는 Ctrl+V로 이미지 붙여넣기 (예: 김밥, 불고기)"
                   value={menu}
                   onChange={(e) => setMenu(e.target.value)}
                   onPaste={handleMenuInputPaste}
-                  className="transition-all duration-200 focus:ring-2 focus:ring-red-500 focus:border-transparent pr-12"
+                  className="transition-all duration-200 focus:ring-2 focus:ring-red-500 focus:border-transparent pr-16"
                   data-testid="input-menu"
                 />
-                <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400">
+                <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 flex items-center gap-1">
+                  <span className="text-xs hidden sm:inline">Ctrl+V</span>
                   <FileImage className="w-4 h-4" />
                 </div>
               </div>
