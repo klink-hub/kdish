@@ -21,7 +21,11 @@ Preferred communication style: Simple, everyday language.
   - Removed all drama-related creative elements from recipe generation
   - Added "한국인이 실제로 만드는 기본 레시피" prompt for authenticity
   - Requests 1-person servings with step-by-step instructions and exact measurements
-- **Performance Verified**: Fast-path recipes <1s, new AI recipes ~40s with correct results
+- **Menu-Specific Recipe Generation**: Fixed AI generating identical generic ingredients
+  - Previous issue: All menus returned same basic seasonings (간장, 마늘, 참기름, 파, 깨)
+  - New solution: Enforced menu-specific ingredients and cooking methods
+  - Results: Each menu now generates unique, authentic recipes (잡채→당면+채소, 매운볶음면→특제소스+칼국수면)
+- **Performance Verified**: Fast-path recipes <1s, new AI recipes ~25s with correct menu-specific results
 
 # Previous Changes (August 11, 2025)
 
