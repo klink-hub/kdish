@@ -151,79 +151,77 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
             <div className="space-y-2">
               <Label htmlFor="menu" className="text-sm font-medium flex items-center gap-2">
                 <span>{t('form.menuLabel')}</span>
-                <span className="text-xs text-gray-500">(직접 입력)</span>
+                <span className="text-xs text-gray-500">(직접 입력 또는 이미지로 식별)</span>
               </Label>
-              <div className="relative">
-                <Input
-                  ref={menuInputRef}
-                  id="menu"
-                  type="text"
-                  placeholder="메뉴 이름 입력 (예: 김밥, 불고기)"
-                  value={menu}
-                  onChange={(e) => setMenu(e.target.value)}
-                  className="transition-all duration-200 focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                  data-testid="input-menu"
-                />
+              <div className="flex gap-3">
+                {/* 텍스트 입력 부분 */}
+                <div className="flex-1">
+                  <Input
+                    ref={menuInputRef}
+                    id="menu"
+                    type="text"
+                    placeholder="메뉴 이름 입력 (예: 김밥, 불고기)"
+                    value={menu}
+                    onChange={(e) => setMenu(e.target.value)}
+                    className="transition-all duration-200 focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                    data-testid="input-menu"
+                  />
+                </div>
+                
+                {/* 이미지 업로드 영역 */}
+                <div 
+                  className="border-2 border-dashed border-blue-300 bg-blue-50 rounded-lg p-3 text-center transition-all duration-200 hover:border-blue-500 hover:bg-blue-100 cursor-pointer min-w-[160px]"
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const files = Array.from(e.dataTransfer.files);
+                    const imageFile = files.find(file => file.type.startsWith('image/'));
+                    if (imageFile) {
+                      handleImageAnalyze(imageFile);
+                      toast({
+                        title: "이미지 드롭 완료",
+                        description: "이미지에서 메뉴를 식별하고 있습니다...",
+                      });
+                    }
+                  }}
+                  onDragOver={(e) => e.preventDefault()}
+                  onPaste={async (e) => {
+                    console.log('Paste event on drop zone');
+                    const items = e.clipboardData?.items;
+                    if (items) {
+                      for (let i = 0; i < items.length; i++) {
+                        const item = items[i];
+                        if (item.type.startsWith('image/')) {
+                          const file = item.getAsFile();
+                          if (file) {
+                            e.preventDefault();
+                            handleImageAnalyze(file);
+                            toast({
+                              title: "이미지 붙여넣기 완료",
+                              description: "이미지에서 메뉴를 식별하고 있습니다...",
+                            });
+                            return;
+                          }
+                        }
+                      }
+                    }
+                  }}
+                  tabIndex={0}
+                >
+                  <div className="space-y-1">
+                    <Camera className="w-6 h-6 mx-auto text-blue-500" />
+                    <div className="text-blue-700">
+                      <p className="font-medium text-xs">📸 이미지</p>
+                      <p className="text-xs">클릭+Ctrl+V</p>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
           <div className="space-y-3">
-            <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
-              <Camera className="w-4 h-4 text-blue-500" />
-              <span>또는 음식 이미지로 메뉴 자동 식별</span>
-            </div>
-            
-            {/* Drag and Drop + Clipboard Zone */}
-            <div 
-              className="border-2 border-dashed border-blue-300 bg-blue-50 rounded-lg p-6 text-center transition-all duration-200 hover:border-blue-500 hover:bg-blue-100 cursor-pointer"
-              onDrop={(e) => {
-                e.preventDefault();
-                const files = Array.from(e.dataTransfer.files);
-                const imageFile = files.find(file => file.type.startsWith('image/'));
-                if (imageFile) {
-                  handleImageAnalyze(imageFile);
-                  toast({
-                    title: "이미지 드롭 완료",
-                    description: "이미지에서 메뉴를 식별하고 있습니다...",
-                  });
-                }
-              }}
-              onDragOver={(e) => e.preventDefault()}
-              onPaste={async (e) => {
-                console.log('Paste event on drop zone');
-                const items = e.clipboardData?.items;
-                if (items) {
-                  for (let i = 0; i < items.length; i++) {
-                    const item = items[i];
-                    if (item.type.startsWith('image/')) {
-                      const file = item.getAsFile();
-                      if (file) {
-                        e.preventDefault();
-                        handleImageAnalyze(file);
-                        toast({
-                          title: "이미지 붙여넣기 완료",
-                          description: "이미지에서 메뉴를 식별하고 있습니다...",
-                        });
-                        return;
-                      }
-                    }
-                  }
-                }
-              }}
-              tabIndex={0}
-            >
-              <div className="space-y-3">
-                <Camera className="w-12 h-12 mx-auto text-blue-500" />
-                <div className="text-blue-700">
-                  <p className="font-bold text-lg">📸 이미지 업로드 영역</p>
-                  <p className="text-sm mt-1">이 영역을 클릭한 후 Ctrl+V로 이미지 붙여넣기</p>
-                  <p className="text-sm">또는 이미지 파일을 드래그&드롭</p>
-                </div>
-                <div className="text-xs text-blue-600 bg-white px-3 py-1 rounded-full inline-block">
-                  JPG, PNG, WebP 지원
-                </div>
-              </div>
+            <div className="text-xs text-blue-600 bg-blue-50 px-3 py-2 rounded border">
+              💡 <strong>사용 팁:</strong> 메뉴 입력란 옆 파란색 박스를 클릭한 후 Ctrl+V로 이미지 붙여넣기 가능
             </div>
             
             <ImageUploader
