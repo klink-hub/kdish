@@ -45,8 +45,17 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
         description: `${variables.drama} - ${variables.menu}`,
       });
       
+      // Extract all results from the API response
+      const searchResults = {
+        drama: variables.drama,
+        menu: variables.menu,
+        recipes: data.results?.recipes || data.recipes || [],
+        expressions: data.results?.expressions || data.expressions || [],
+        travel: data.results?.travels || data.travels || []
+      };
+      
       // Use the search results directly - onSearchResults handles navigation
-      onSearchResults(data);
+      onSearchResults(searchResults);
     },
     onError: (error) => {
       console.error('Search failed:', error);
@@ -86,8 +95,7 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
       if (drama.trim()) {
         searchMutation.mutate({
           drama: drama.trim(),
-          menu: identifiedMenu,
-          categories: ['recipes', 'expressions', 'travel']
+          menu: identifiedMenu
         });
       }
     },
@@ -126,8 +134,7 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
 
     searchMutation.mutate({
       drama: drama.trim(),
-      menu: menu.trim(),
-      categories: ['recipes', 'expressions', 'travel']
+      menu: menu.trim()
     });
   };
 

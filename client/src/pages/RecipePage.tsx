@@ -4,13 +4,18 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Utensils, Clock, Users, ChefHat, ArrowLeft } from 'lucide-react';
+import { Utensils, Clock, Users, ChefHat, ArrowLeft, MessageCircle, MapPin } from 'lucide-react';
 import { useLocation } from 'wouter';
 
 export default function RecipePage() {
   const { t } = useLanguage();
   const [, setLocation] = useLocation();
   const [searchTerm, setSearchTerm] = useState<string>('');
+  const [searchResults, setSearchResults] = useState<{
+    recipes: any[];
+    expressions: any[];
+    travel: any[];
+  } | null>(null);
   const [backParams, setBackParams] = useState<{
     drama: string;
     menu: string;
@@ -23,6 +28,19 @@ export default function RecipePage() {
     const drama = urlParams.get('drama');
     const menu = urlParams.get('menu');
     const hasResults = urlParams.get('hasResults') === 'true';
+    
+    // Parse search results from URL if available
+    const recipesData = urlParams.get('recipesData');
+    const expressionsData = urlParams.get('expressionsData');
+    const travelData = urlParams.get('travelData');
+    
+    if (recipesData || expressionsData || travelData) {
+      setSearchResults({
+        recipes: recipesData ? JSON.parse(decodeURIComponent(recipesData)) : [],
+        expressions: expressionsData ? JSON.parse(decodeURIComponent(expressionsData)) : [],
+        travel: travelData ? JSON.parse(decodeURIComponent(travelData)) : []
+      });
+    }
     
     if (search) {
       setSearchTerm(decodeURIComponent(search));
@@ -217,6 +235,101 @@ export default function RecipePage() {
             <p className="text-sm text-gray-500 mt-2">
               검색어: "{backParams.drama}" × "{backParams.menu}"
             </p>
+          </div>
+        )}
+        
+        {/* 종합 검색 결과 섹션 */}
+        {searchResults && (
+          <div className="mb-8 space-y-6">
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">검색 결과</h2>
+            
+            {/* 레시피 섹션 */}
+            {searchResults.recipes && searchResults.recipes.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center text-xl">
+                    <Utensils className="text-red-600 w-6 h-6 mr-3" />
+                    레시피
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {searchResults.recipes.map((recipe: any, index: number) => (
+                      <div key={index} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                        <h4 className="font-medium text-gray-900 mb-2">{recipe.name}</h4>
+                        <p className="text-sm text-gray-600 mb-3 line-clamp-2">{recipe.description}</p>
+                        <div className="flex items-center text-xs text-gray-500 space-x-4">
+                          <span className="flex items-center">
+                            <Clock className="w-3 h-3 mr-1" />
+                            {recipe.time || '30분'}
+                          </span>
+                          <span className="flex items-center">
+                            <Users className="w-3 h-3 mr-1" />
+                            {recipe.serves || '2-3인분'}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+            
+            {/* 한글 표현 섹션 */}
+            {searchResults.expressions && searchResults.expressions.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center text-xl">
+                    <MessageCircle className="text-blue-600 w-6 h-6 mr-3" />
+                    한글 표현
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    {searchResults.expressions.map((expression: any, index: number) => (
+                      <div key={index} className="border rounded-lg p-4">
+                        <h4 className="font-medium text-gray-900 mb-2">{expression.korean}</h4>
+                        <p className="text-sm text-gray-600 mb-2">{expression.meaning}</p>
+                        {expression.pronunciation && (
+                          <p className="text-xs text-blue-600 italic">[{expression.pronunciation}]</p>
+                        )}
+                        {expression.context && (
+                          <p className="text-xs text-gray-500 mt-2">상황: {expression.context}</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+            
+            {/* 여행지 섹션 */}
+            {searchResults.travel && searchResults.travel.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center text-xl">
+                    <MapPin className="text-green-600 w-6 h-6 mr-3" />
+                    여행지 및 촬영지
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {searchResults.travel.map((location: any, index: number) => (
+                      <div key={index} className="border rounded-lg p-4">
+                        <h4 className="font-medium text-gray-900 mb-2">{location.name}</h4>
+                        <p className="text-sm text-gray-600 mb-2">{location.description}</p>
+                        {location.address && (
+                          <p className="text-xs text-gray-500">주소: {location.address}</p>
+                        )}
+                        {location.sceneDescription && (
+                          <p className="text-xs text-green-600 mt-2">장면: {location.sceneDescription}</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
           </div>
         )}
         
