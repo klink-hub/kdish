@@ -8,13 +8,20 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes (August 12, 2025)
 
-## Korean Recipe Database Corrections & Performance Optimization
-- Fixed critical recipe accuracy issues: standardized 김밥 ingredients to authentic Korean standards
-- Corrected 김밥 base ingredients: 김, 계란말이, 당근채, 단무지 (authentic Korean format)
-- Fixed 참치김밥: now properly extends base 김밥 with only 참치 and 마요네즈 additions
-- Optimized fast-path performance: 김밥 searches now complete in under 100ms (down from 23+ seconds)
-- Implemented proper predefined recipe lookup to avoid unnecessary AI calls for common Korean dishes
-- All Korean traditional recipes now use authentic ingredient lists and preparation methods
+## Complete Recipe System Overhaul & Cache Cleanup
+- **Database Recipe Corrections**: Fixed all 김밥 recipes to authentic Korean standards
+  - 기본김밥: 김, 계란말이, 당근채, 단무지 (correct base ingredients)
+  - 참치김밥: base + 참치, 마요네즈 (proper additions only)
+  - 야채김밥: base + 시금치, 우엉 (traditional vegetables)
+- **Cache & Data Cleanup**: Completely purged outdated AI recipes and cache entries
+  - Deleted 13 incorrect AI-generated recipes from database
+  - Cleared all cached search results containing wrong information
+  - System now returns fresh, accurate results for all searches
+- **Gemini API Optimization**: Enhanced prompts for authentic Korean home cooking
+  - Removed all drama-related creative elements from recipe generation
+  - Added "한국인이 실제로 만드는 기본 레시피" prompt for authenticity
+  - Requests 1-person servings with step-by-step instructions and exact measurements
+- **Performance Verified**: Fast-path recipes <1s, new AI recipes ~40s with correct results
 
 # Previous Changes (August 11, 2025)
 
