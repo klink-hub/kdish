@@ -187,11 +187,11 @@ class APIClient {
       // This point should only be reached for NEW menus not in predefined database
       console.log(`🤖 AI Recipe Generation: Creating new recipes for "${menu}" (not in predefined database)`);
       
-      // Try AI generation for new menu items
+      // Try AI generation for new menu items (pure Korean recipes, no drama connection)
       try {
-        const aiRecipes = await this.generateAIRecipes(menu, drama);
+        const aiRecipes = await this.generateAIRecipes(menu, ""); // Pass empty drama to get pure recipes
         if (aiRecipes.length > 0) {
-          console.log(`✅ Generated ${aiRecipes.length} AI recipes for new menu: "${menu}"`);
+          console.log(`✅ Generated ${aiRecipes.length} pure Korean recipes for: "${menu}"`);
           return aiRecipes;
         }
       } catch (error) {

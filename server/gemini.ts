@@ -16,13 +16,13 @@ export interface KoreanRecipe {
 
 export async function generateKoreanRecipes(menu: string, drama: string): Promise<KoreanRecipe[]> {
   try {
-    const prompt = `한국 드라마 "${drama}"에서 나올 법한 "${menu}" 요리의 3가지 변형 레시피를 생성해주세요.
+    const prompt = `한국 전통 음식 "${menu}"의 3가지 정통 레시피를 생성해주세요.
 
 요구사항:
-1. 실제 한국 전통 요리법을 기반으로 해주세요
-2. 각 레시피는 서로 다른 스타일이어야 합니다 (예: 전통식, 현대식, 퓨전)
-3. 드라마의 분위기와 어울리는 레시피여야 합니다
-4. 실제 만들 수 있는 구체적인 재료와 조리법을 포함해주세요
+1. 실제 한국 전통 요리법만 사용해주세요 (정통 재료와 조리법)
+2. 각 레시피는 서로 다른 스타일이어야 합니다 (예: 기본, 지역별, 가정식)
+3. 드라마나 창작 요소 없이 순수한 한국 음식 레시피만 제공해주세요
+4. 실제 한국에서 만드는 구체적인 재료와 조리법을 포함해주세요
 
 다음 JSON 형식으로 정확히 응답해주세요:
 {
@@ -30,7 +30,7 @@ export async function generateKoreanRecipes(menu: string, drama: string): Promis
     {
       "name": "구체적인 레시피 이름",
       "type": "traditional/modern/fusion 중 하나",
-      "description": "레시피에 대한 설명 (드라마와의 연관성 포함)",
+      "description": "레시피에 대한 설명 (정통 한국 음식 특징)",
       "difficulty": "easy/medium/hard 중 하나",
       "time": "조리시간 (예: 30분)",
       "ingredients": ["구체적인 재료1", "구체적인 재료2", ...],
