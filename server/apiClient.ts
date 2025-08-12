@@ -134,10 +134,11 @@ class APIClient {
       console.log(`🔍 Debug - Menu exact match: "${menu}", Available keys:`, Object.keys(this.getRecipeDatabase()).slice(0, 10));
       
       if (predefinedRecipes && predefinedRecipes.length > 0) {
-        console.log(`⚡ Fast path activated: Found ${predefinedRecipes.length} predefined recipes for "${menu}", skipping AI calls`);
+        console.log(`⚡ Fast path activated: Found ${predefinedRecipes.length} predefined recipes for "${menu}", using only the first one`);
+        console.log(`📋 Recipe details:`, predefinedRecipes[0]);
         // For predefined recipes, use simpler expressions to avoid slow Gemini calls
         const result = {
-          recipes: predefinedRecipes,
+          recipes: predefinedRecipes, // This should already be only 1 recipe
           expressions: this.generateOptimizedExpressions(drama),
           travels: this.generateOptimizedTravelData(drama)
         };
