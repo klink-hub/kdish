@@ -136,10 +136,11 @@ class APIClient {
       if (predefinedRecipes && predefinedRecipes.length > 0) {
         console.log(`⚡ Fast path activated: Found ${predefinedRecipes.length} predefined recipes for "${menu}", using only the first one`);
         console.log(`📋 Recipe details:`, predefinedRecipes[0]);
-        // For predefined recipes, use menu-specific expressions and travel data
+        // For predefined recipes, use Gemini-generated expressions for drama/menu context
+        const geminiExpressions = await this.generateGeminiExpressions(drama, menu);
         const result = {
           recipes: predefinedRecipes, // This should already be only 1 recipe
-          expressions: this.generateMenuSpecificExpressions(menu, drama),
+          expressions: geminiExpressions.length > 0 ? geminiExpressions : this.generateMenuSpecificExpressions(menu, drama),
           travels: this.generateOptimizedTravelData(drama)
         };
         
@@ -892,6 +893,35 @@ class APIClient {
     ];
 
     return [...foodExpressions, ...dramaExpressions];
+  }
+
+  // Generate Gemini-powered expressions for drama and menu context
+  private async generateGeminiExpressions(drama: string, menu: string): Promise<any[]> {
+    try {
+      const { generateKoreanLearningExpressions } = await import('./gemini');
+      
+      // Generate expressions based on the drama and menu context
+      const topic = `"${drama}" 드라마와 ${menu} 음식 관련 상황`;
+      const expressions = await generateKoreanLearningExpressions(topic, 'intermediate');
+      
+      console.log(`🎭 Generated ${expressions.length} Gemini expressions for "${drama}" and "${menu}"`);
+      
+      // Transform to match our expression format
+      return expressions.map(expr => ({
+        korean: expr.korean,
+        meaning: expr.meaning,
+        pronunciation: expr.pronunciation,
+        category: expr.category,
+        level: expr.level,
+        authentic: true,
+        usage_context: expr.usage_context,
+        drama_connection: `"${drama}" 드라마와 ${menu} 관련 상황에서 사용`,
+        example_situation: expr.example_situation
+      }));
+    } catch (error) {
+      console.error(`❌ Failed to generate Gemini expressions for "${drama}" and "${menu}":`, error);
+      return []; // Return empty array to fall back to basic expressions
+    }
   }
 
   private generateOptimizedTravelData(drama: string): any[] {
