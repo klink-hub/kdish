@@ -184,32 +184,22 @@ class APIClient {
         limit: 3
       };
 
-      // First check optimized local database (predefined Korean recipes)
-      console.log(`🔍 Checking predefined recipes for menu: "${menu}"`);
+      // This point should only be reached for NEW menus not in predefined database
+      console.log(`🤖 AI Recipe Generation: Creating new recipes for "${menu}" (not in predefined database)`);
       
-      // Check recipeDatabase directly for faster lookup
-      const predefinedRecipes = this.getKoreanRecipes(menu, drama);
-      
-      // If predefined recipes found, return them immediately WITHOUT further processing
-      if (predefinedRecipes && predefinedRecipes.length > 0) {
-        console.log(`✅ Found ${predefinedRecipes.length} predefined Korean recipes for "${menu}" - returning immediately`);
-        return predefinedRecipes;
-      }
-
-      // If no predefined recipes, try AI generation
+      // Try AI generation for new menu items
       try {
-        console.log(`🤖 No predefined recipes found, generating AI recipes for: "${menu}"`);
         const aiRecipes = await this.generateAIRecipes(menu, drama);
         if (aiRecipes.length > 0) {
-          console.log(`🤖 Generated AI recipes for menu: "${menu}"`);
+          console.log(`✅ Generated ${aiRecipes.length} AI recipes for new menu: "${menu}"`);
           return aiRecipes;
         }
       } catch (error) {
         console.log(`⚠️ AI generation failed for "${menu}", using fallback`);
       }
 
-      // Final fallback
-      return predefinedRecipes;
+      // Final fallback for unknown menus
+      return this.generateOptimizedRecipes(menu, drama);
     } catch (error) {
       return this.generateOptimizedRecipes(menu, drama);
     }
