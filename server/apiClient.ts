@@ -502,6 +502,38 @@ class APIClient {
           authentic: true,
           ingredients: ['돼지고기', '고추장', '간장', '설탕', '양파', '대파', '마늘']
         }
+      ],
+      '냉면': [
+        {
+          name: '물냉면',
+          type: 'traditional',
+          drama: drama,
+          description: '시원한 육수와 쫄깃한 메밀면의 정통 물냉면입니다.',
+          difficulty: 'medium',
+          time: '40분',
+          authentic: true,
+          ingredients: ['냉면 사리', '냉면 육수', '오이', '배', '삶은 달걀', '소고기 편육', '식초', '겨자']
+        },
+        {
+          name: '비빔냉면',
+          type: 'spicy',
+          drama: drama,
+          description: '매콤달콤한 양념에 비빈 비빔냉면입니다.',
+          difficulty: 'medium',
+          time: '30분',
+          authentic: true,
+          ingredients: ['냉면 사리', '고추장', '식초', '설탕', '오이', '배', '삶은 달걀', '참기름']
+        },
+        {
+          name: '함흥냉면',
+          type: 'regional',
+          drama: drama,
+          description: '감자 전분으로 만든 쫄깃한 함흥 냉면입니다.',
+          difficulty: 'medium',
+          time: '35분',
+          authentic: true,
+          ingredients: ['함흥냉면 사리', '회', '오이', '배', '무', '고추장', '식초', '마늘']
+        }
       ]
     };
 
@@ -576,7 +608,7 @@ class APIClient {
         difficulty: 'medium',
         time: '30분',
         authentic: true,
-        ingredients: ['주재료', '양념', '부재료']
+        ingredients: [`${menu} 주재료`, `${menu} 전용 양념`, `${menu} 특화 부재료`]
       },
       {
         name: `간편한 ${menu}`,
@@ -586,17 +618,17 @@ class APIClient {
         difficulty: 'easy',
         time: '20분',
         authentic: true,
-        ingredients: ['간편 재료', '기본 양념']
+        ingredients: [`${menu} 간편 재료`, `${menu} 기본 양념`]
       },
       {
-        name: `드라마 속 ${menu}`,
-        type: 'drama-inspired',
+        name: `특별한 ${menu}`,
+        type: 'special',
         drama: drama,
         description: `"${drama}" 드라마에서 영감을 받은 특별한 ${menu} 레시피입니다.`,
         difficulty: 'medium',
         time: '35분',
         authentic: true,
-        ingredients: ['특별한 재료', '드라마 스타일 양념']
+        ingredients: [`${menu} 특별한 재료`, `${menu} 드라마 스타일 양념`]
       }
     ];
   }

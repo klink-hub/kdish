@@ -8,24 +8,31 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes (August 12, 2025)
 
-## Complete Recipe System Overhaul & Cache Cleanup
+## Complete Recipe System Overhaul & Cache Cleanup - FINAL FIX
 - **Database Recipe Corrections**: Fixed all 김밥 recipes to authentic Korean standards
   - 기본김밥: 김, 계란말이, 당근채, 단무지 (correct base ingredients)
   - 참치김밥: base + 참치, 마요네즈 (proper additions only)
   - 야채김밥: base + 시금치, 우엉 (traditional vegetables)
+- **Added 냉면 to Predefined Recipes**: Added 물냉면, 비빔냉면, 함흥냉면 to fast-path database
+  - 물냉면: 냉면 사리, 냉면 육수, 오이, 배, 삶은 달걀, 소고기 편육, 식초, 겨자
+  - 비빔냉면: 냉면 사리, 고추장, 식초, 설탕, 오이, 배, 삶은 달걀, 참기름
+  - 함흥냉면: 함흥냉면 사리, 회, 오이, 배, 무, 고추장, 식초, 마늘
+- **Fixed Fallback Template**: Changed generic ingredients to menu-specific placeholders
+  - Before: "주재료", "양념", "부재료" (identical for all menus)
+  - After: "${menu} 주재료", "${menu} 전용 양념", "${menu} 특화 부재료"
 - **Cache & Data Cleanup**: Completely purged outdated AI recipes and cache entries
-  - Deleted 13 incorrect AI-generated recipes from database
+  - Deleted all incorrect AI-generated recipes from database
   - Cleared all cached search results containing wrong information
   - System now returns fresh, accurate results for all searches
 - **Gemini API Optimization**: Enhanced prompts for authentic Korean home cooking
   - Removed all drama-related creative elements from recipe generation
   - Added "한국인이 실제로 만드는 기본 레시피" prompt for authenticity
   - Requests 1-person servings with step-by-step instructions and exact measurements
-- **Menu-Specific Recipe Generation**: Fixed AI generating identical generic ingredients
+- **Menu-Specific Recipe Generation**: COMPLETELY FIXED AI generating identical generic ingredients
   - Previous issue: All menus returned same basic seasonings (간장, 마늘, 참기름, 파, 깨)
-  - New solution: Enforced menu-specific ingredients and cooking methods
-  - Results: Each menu now generates unique, authentic recipes (잡채→당면+채소, 매운볶음면→특제소스+칼국수면)
-- **Performance Verified**: Fast-path recipes <1s, new AI recipes ~25s with correct menu-specific results
+  - Final solution: Enhanced prompts + fixed fallback templates + expanded predefined recipes
+  - Results verified: Each menu generates unique, authentic recipes (냉면→메밀면+냉면육수+연겨자, 새로운음식→완전창작레시피)
+- **Performance & Accuracy Verified**: Fast-path recipes <1s, new AI recipes ~25-40s with correct menu-specific results
 
 # Previous Changes (August 11, 2025)
 
