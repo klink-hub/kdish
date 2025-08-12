@@ -153,30 +153,30 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
                 <span>{t('form.menuLabel')}</span>
                 <span className="text-xs text-gray-500">(직접 입력 또는 이미지로 식별)</span>
               </Label>
-              <div className="flex gap-3">
+              <div className="space-y-2">
                 {/* 텍스트 입력 부분 */}
-                <div className="flex-1">
-                  <Input
-                    ref={menuInputRef}
-                    id="menu"
-                    type="text"
-                    placeholder="메뉴 이름 입력 (예: 김밥, 불고기)"
-                    value={menu}
-                    onChange={(e) => setMenu(e.target.value)}
-                    className="transition-all duration-200 focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                    data-testid="input-menu"
-                  />
-                </div>
+                <Input
+                  ref={menuInputRef}
+                  id="menu"
+                  type="text"
+                  placeholder="메뉴 이름 입력 (예: 김밥, 불고기)"
+                  value={menu}
+                  onChange={(e) => setMenu(e.target.value)}
+                  className="transition-all duration-200 focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                  data-testid="input-menu"
+                />
                 
-                {/* 이미지 업로드 영역 */}
+                {/* 이미지 업로드 영역 - 텍스트 입력 아래에 배치 */}
                 <div 
-                  className="border-2 border-dashed border-blue-300 bg-blue-50 rounded-lg p-3 text-center transition-all duration-200 hover:border-blue-500 hover:bg-blue-100 cursor-pointer min-w-[160px]"
+                  className="w-full border-4 border-dashed border-blue-400 bg-blue-100 rounded-lg p-4 text-center transition-all duration-200 hover:border-blue-600 hover:bg-blue-200 cursor-pointer"
+                  style={{ backgroundColor: '#dbeafe', borderColor: '#3b82f6' }}
                   onDrop={(e) => {
                     e.preventDefault();
                     const files = Array.from(e.dataTransfer.files);
                     const imageFile = files.find(file => file.type.startsWith('image/'));
                     if (imageFile) {
                       handleImageAnalyze(imageFile);
+                      setMenu(''); // 이미지 사용시 텍스트 입력 지우기
                       toast({
                         title: "이미지 드롭 완료",
                         description: "이미지에서 메뉴를 식별하고 있습니다...",
@@ -185,7 +185,7 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
                   }}
                   onDragOver={(e) => e.preventDefault()}
                   onPaste={async (e) => {
-                    console.log('Paste event on drop zone');
+                    console.log('Paste event on image upload zone');
                     const items = e.clipboardData?.items;
                     if (items) {
                       for (let i = 0; i < items.length; i++) {
@@ -195,8 +195,9 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
                           if (file) {
                             e.preventDefault();
                             handleImageAnalyze(file);
+                            setMenu(''); // 이미지 사용시 텍스트 입력 지우기
                             toast({
-                              title: "이미지 붙여넣기 완료",
+                              title: "이미지 붙여넣기 완료!",
                               description: "이미지에서 메뉴를 식별하고 있습니다...",
                             });
                             return;
@@ -205,13 +206,20 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
                       }
                     }
                   }}
+                  onClick={() => {
+                    toast({
+                      title: "이미지 붙여넣기 준비",
+                      description: "이제 Ctrl+V를 눌러서 이미지를 붙여넣으세요!",
+                    });
+                  }}
                   tabIndex={0}
                 >
-                  <div className="space-y-1">
-                    <Camera className="w-6 h-6 mx-auto text-blue-500" />
-                    <div className="text-blue-700">
-                      <p className="font-medium text-xs">📸 이미지</p>
-                      <p className="text-xs">클릭+Ctrl+V</p>
+                  <div className="space-y-2">
+                    <Camera className="w-8 h-8 mx-auto text-blue-600" />
+                    <div className="text-blue-800">
+                      <p className="font-bold text-lg">🖼️ 이미지로 메뉴 식별</p>
+                      <p className="text-sm">이 영역을 클릭한 후 Ctrl+V로 이미지 붙여넣기</p>
+                      <p className="text-xs text-blue-600">또는 이미지 파일을 드래그&드롭</p>
                     </div>
                   </div>
                 </div>
