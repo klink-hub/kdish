@@ -82,11 +82,12 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
         description: `"${identifiedMenu}"로 식별되었습니다.`,
       });
       
-      // 드라마가 입력되어 있다면 자동으로 검색 실행
+      // 드라마가 입력되어 있다면 자동으로 검색 실행 (모든 카테고리 포함)
       if (drama.trim()) {
         searchMutation.mutate({
           drama: drama.trim(),
           menu: identifiedMenu,
+          categories: ['recipes', 'expressions', 'travel']
         });
       }
     },
@@ -126,6 +127,7 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
     searchMutation.mutate({
       drama: drama.trim(),
       menu: menu.trim(),
+      categories: ['recipes', 'expressions', 'travel']
     });
   };
 

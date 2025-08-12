@@ -14,8 +14,25 @@ export default function Landing() {
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <SearchFormWithImage onSearchResults={(results) => {
-          // Navigate to recipe page with results
-          window.location.href = `/recipes?search=${encodeURIComponent(results.menu || '')}&drama=${encodeURIComponent(results.drama || '')}&hasResults=true`;
+          // Navigate to recipe page with all results (recipes, expressions, travel)
+          const searchParams = new URLSearchParams({
+            search: results.menu || '',
+            drama: results.drama || '',
+            hasResults: 'true'
+          });
+          
+          // Add all result types to URL params for comprehensive display
+          if (results.recipes) {
+            searchParams.set('recipesData', JSON.stringify(results.recipes));
+          }
+          if (results.expressions) {
+            searchParams.set('expressionsData', JSON.stringify(results.expressions));
+          }
+          if (results.travel) {
+            searchParams.set('travelData', JSON.stringify(results.travel));
+          }
+          
+          window.location.href = `/recipes?${searchParams.toString()}`;
         }} />
         <ActionCards />
       </main>
