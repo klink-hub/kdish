@@ -112,8 +112,13 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
   });
 
   const handleImageAnalyze = useCallback(async (file: File) => {
+    console.log('handleImageAnalyze called with file:', file.name, file.size);
     setIsAnalyzingImage(true);
     try {
+      toast({
+        title: "이미지 분석 시작",
+        description: `${file.name} 파일을 분석하고 있습니다...`,
+      });
       await imageAnalysisMutation.mutateAsync(file);
     } finally {
       setIsAnalyzingImage(false);
@@ -188,7 +193,7 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
             <div className="space-y-2">
               <Label className="text-sm font-medium">이미지 분석</Label>
               <div 
-                className="w-full rounded-lg p-2 text-center cursor-pointer"
+                className="w-full rounded-lg p-2 text-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
                 style={{
                   backgroundColor: '#87CEEB',
                   border: '2px dashed #4682B4',
@@ -198,31 +203,42 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
                   justifyContent: 'center',
                   alignItems: 'center'
                 }}
-                onClick={() => {
-                  // Focus on the element to enable paste
-                  const element = document.activeElement as HTMLElement;
-                  if (element) element.blur();
-                  setTimeout(() => {
-                    if (menuInputRef.current) {
-                      menuInputRef.current.focus();
-                    }
-                  }, 100);
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.currentTarget.focus();
                 }}
                 onPaste={(e) => {
-                  console.log('Paste event on image upload zone');
+                  e.preventDefault();
+                  console.log('Paste event triggered on image upload zone');
                   const items = e.clipboardData?.items;
+                  console.log('Clipboard items:', items ? items.length : 0);
                   if (items) {
                     for (let i = 0; i < items.length; i++) {
                       const item = items[i];
+                      console.log('Item type:', item.type);
                       if (item.type.indexOf('image') !== -1) {
                         const file = item.getAsFile();
+                        console.log('Found image file:', file);
                         if (file) {
+                          setMenu(''); // 이미지 사용시 텍스트 입력 지우기
                           handleImageAnalyze(file);
+                          return; // 첫 번째 이미지만 처리
                         }
                       }
                     }
                   }
+                  console.log('No image found in clipboard');
                 }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const files = Array.from(e.dataTransfer.files);
+                  const imageFile = files.find(file => file.type.startsWith('image/'));
+                  if (imageFile) {
+                    handleImageAnalyze(imageFile);
+                    setMenu(''); // 이미지 사용시 텍스트 입력 지우기
+                  }
+                }}
+                onDragOver={(e) => e.preventDefault()}
                 tabIndex={0}
                 data-testid="image-upload-zone"
               >
@@ -234,7 +250,7 @@ export function SearchFormWithImage({ onSearchResults }: SearchFormProps) {
                 ) : (
                   <div className="flex items-center space-x-2">
                     <FileImage className="w-4 h-4 text-white" />
-                    <span className="text-white text-xs font-medium">Ctrl+V</span>
+                    <span className="text-white text-xs font-medium">클릭 후 Ctrl+V</span>
                   </div>
                 )}
               </div>
