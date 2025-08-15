@@ -442,6 +442,97 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // LangChain-powered Korean recipe generation endpoint
+  app.post('/api/langchain/recipe', async (req, res) => {
+    try {
+      const { drama, menu } = req.body;
+      
+      if (!drama || !menu) {
+        return res.status(400).json({ error: 'Drama and menu are required' });
+      }
+
+      console.log(`🔗 LangChain recipe request: "${drama}" - "${menu}"`);
+      
+      const { langChainService } = await import('./langchain');
+      const recipe = await langChainService.generateKoreanRecipe(drama, menu);
+      
+      res.json({
+        success: true,
+        drama,
+        menu,
+        recipe,
+        source: 'langchain'
+      });
+    } catch (error) {
+      console.error('LangChain recipe generation error:', error);
+      res.status(500).json({ 
+        success: false,
+        error: 'Failed to generate Korean recipe with LangChain',
+        message: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // LangChain-powered image analysis for Korean food
+  app.post('/api/langchain/analyze-image', upload.single('image'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No image file provided" });
+      }
+
+      console.log(`🔗 LangChain image analysis: ${req.file.originalname} (${req.file.size} bytes)`);
+      
+      const { langChainService } = await import('./langchain');
+      const identifiedMenu = await langChainService.analyzeKoreanFoodImage(req.file.buffer, req.file.mimetype);
+      
+      console.log(`✅ LangChain identified Korean food: "${identifiedMenu}"`);
+      
+      res.json({
+        success: true,
+        identifiedMenu: identifiedMenu,
+        originalFilename: req.file.originalname,
+        source: 'langchain'
+      });
+    } catch (error) {
+      console.error("❌ LangChain image analysis error:", error);
+      res.status(500).json({ message: "Failed to analyze image with LangChain" });
+    }
+  });
+
+  // LangChain-powered complete Korean content generation
+  app.post('/api/langchain/complete', upload.single('image'), async (req, res) => {
+    try {
+      const { drama, menu } = req.body;
+      
+      if (!drama) {
+        return res.status(400).json({ error: 'Drama is required' });
+      }
+
+      console.log(`🔗 LangChain complete content generation: "${drama}" - "${menu || 'from image'}"`);
+      
+      const { langChainService } = await import('./langchain');
+      
+      const result = await langChainService.generateCompleteKoreanContent(
+        drama, 
+        menu || '', 
+        req.file?.buffer, 
+        req.file?.mimetype
+      );
+      
+      res.json({
+        success: true,
+        ...result
+      });
+    } catch (error) {
+      console.error('LangChain complete generation error:', error);
+      res.status(500).json({ 
+        success: false,
+        error: 'Failed to generate complete Korean content',
+        message: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

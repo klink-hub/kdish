@@ -14,6 +14,7 @@ import ExpressionsPage from "@/pages/ExpressionsPage";
 import TravelPage from "@/pages/TravelPage";
 import BoardPage from "@/pages/BoardPage";
 import PostDetail from "@/pages/PostDetail";
+import { LangChainDemo } from "@/components/LangChainDemo";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -24,6 +25,7 @@ function Router() {
       <Route path="/recipes" component={RecipePage} />
       <Route path="/expressions" component={ExpressionsPage} />
       <Route path="/travel" component={TravelPage} />
+      <Route path="/langchain" component={LangChainDemo} />
       {isLoading || !isAuthenticated ? (
         <Route path="/" component={Landing} />
       ) : (
