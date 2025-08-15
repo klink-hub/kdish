@@ -8,6 +8,36 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes (August 12, 2025)
 
+## LangChain Integration for Enhanced Korean Recipe Generation
+- **LangChain Framework Integration**: Added comprehensive LangChain support for Korean food recipe generation
+  - Integrated @langchain/google-genai with Gemini 2.5 Pro model
+  - Created structured prompt templates for authentic Korean recipe generation
+  - Implemented image analysis capabilities for Korean food identification
+- **Enhanced Recipe Format**: Expanded recipe structure with cultural depth
+  - Added cultural_significance field explaining Korean cultural meaning
+  - Included cooking_tips array with traditional cooking wisdom
+  - Added serving_suggestions for proper Korean meal composition
+  - Enhanced instructions with natural, grandmother-style cooking guidance
+- **Improved Korean Expressions**: Enhanced expression generation with cultural context
+  - Added cultural_meaning field for deeper Korean cultural understanding
+  - Included food_connection linking expressions to specific dishes
+  - Generated expressions with authentic Korean emotional nuances
+  - Connected expressions to specific drama scenes and characters
+- **Natural Language Enhancement**: Made all content more conversational and authentic
+  - Recipe instructions written in warm, family-style Korean cooking language
+  - Expressions include real Korean cultural emotions and contexts
+  - Drama connections tell specific stories rather than generic references
+- **New API Endpoints**: Added LangChain-powered endpoints
+  - /api/langchain/recipe - Drama and menu based recipe generation
+  - /api/langchain/analyze-image - Korean food image identification
+  - /api/langchain/complete - Full content generation with image support
+- **Frontend Component**: Created LangChainDemo component (/langchain route)
+  - Interactive interface for testing LangChain Korean recipe generation
+  - Support for both text input and image upload
+  - Display of enhanced recipe format with cultural information
+
+# Previous Changes (August 12, 2025)
+
 ## Recipe Accuracy Enhancement - Authentic Korean Ingredients
 - **떡볶이 Recipe Updated**: Changed from generic to authentic Korean recipe using provided ingredient list
   - Corrected description: maintained "고추장 베이스" (gochujang-based) for authenticity

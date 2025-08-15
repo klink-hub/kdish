@@ -23,22 +23,26 @@ const koreanRecipePrompt = PromptTemplate.fromTemplate(`
   "name": "요리 이름",
   "type": "요리 종류 (traditional/modern/fusion)",
   "drama": "{drama}",
-  "description": "요리에 대한 상세 설명 (드라마와의 연관성 포함)",
+  "description": "요리에 대한 자연스럽고 따뜻한 설명 (드라마 속 장면과 연결)",
   "difficulty": "난이도 (easy/medium/hard)",
   "time": "조리 시간",
   "authentic": true,
-  "ingredients": ["재료1", "재료2", "재료3"],
-  "instructions": ["단계1", "단계2", "단계3"],
-  "drama_connection": "드라마와의 연관성 설명",
-  "cultural_significance": "한국 문화적 의미"
+  "ingredients": ["정확한 한국 재료명과 분량", "예: 김치 300g (잘 익은 것)", "돼지고기 200g (목살)"],
+  "instructions": ["자연스러운 말투의 상세한 조리법", "팁과 주의사항 포함", "가족이 가르쳐주는 방식으로"],
+  "drama_connection": "드라마 '{drama}'의 특정 장면이나 캐릭터와 연결된 스토리텔링",
+  "cultural_significance": "이 요리가 한국 가정과 문화에서 갖는 의미와 언제 먹는지",
+  "cooking_tips": ["할머니의 비법이나 요리 노하우", "맛을 더 좋게 하는 팁", "실패하지 않는 방법"],
+  "serving_suggestions": "어떤 반찬과 함께 먹으면 좋은지, 언제 먹는 음식인지"
 }}
 
 조건:
-1. 정통 한국 요리법을 기반으로 작성
-2. 드라마의 분위기나 스토리와 연결되는 요소 포함
-3. 재료는 한국에서 쉽게 구할 수 있는 것들로 구성
-4. 조리법은 실제로 따라할 수 있을 만큼 구체적으로 작성
-5. JSON 형식으로만 응답
+1. 정통 한국 가정식 요리법을 기반으로 자연스럽게 작성
+2. 드라마 '{drama}'의 감동적인 장면이나 캐릭터의 이야기와 연결
+3. 재료는 정확한 한국어 명칭과 구체적인 분량 포함
+4. 조리법은 할머니가 손녀에게 가르쳐주는 듯한 친근한 말투
+5. 문화적 배경과 언제, 왜 이 음식을 먹는지 설명
+6. 한국 사람이라면 누구나 공감할 수 있는 추억과 감정 포함
+7. JSON 형식으로만 응답
 `);
 
 // Image Analysis Chain for Korean Food
@@ -65,24 +69,27 @@ const koreanExpressionsPrompt = PromptTemplate.fromTemplate(`
 다음 형식의 JSON 배열로 응답해주세요:
 [
   {{
-    "korean": "한국어 표현",
+    "korean": "자연스러운 한국어 표현",
     "meaning": "영어 의미",
-    "pronunciation": "발음 (로마자)",
-    "category": "카테고리",
+    "pronunciation": "정확한 발음 (로마자)",
+    "category": "상황별 카테고리",
     "level": "난이도 (beginner/intermediate/advanced)",
     "authentic": true,
-    "usage_context": "사용 상황",
-    "drama_connection": "드라마와의 연관성",
-    "example_situation": "사용 예시 상황"
+    "usage_context": "실제로 이 표현을 쓰는 자연스러운 상황",
+    "drama_connection": "드라마 '{drama}'의 구체적인 장면이나 대사와 연결",
+    "cultural_meaning": "이 표현이 담고 있는 한국적 정서나 문화적 뉘앙스",
+    "example_situation": "일상에서 실제로 사용하는 구체적인 예시",
+    "food_connection": "'{menu}' 음식과 관련된 자연스러운 연결점"
   }}
 ]
 
 요구사항:
-1. 드라마의 상황과 분위기에 맞는 표현
-2. 음식과 관련된 자연스러운 한국어 표현
-3. 실제 한국인이 사용하는 표현들
-4. 8개의 표현 생성
-5. 다양한 난이도와 상황 포함
+1. 드라마 '{drama}'의 감동적인 장면과 자연스럽게 연결되는 표현
+2. '{menu}' 음식을 먹거나 만들 때 실제로 사용하는 한국어 표현
+3. 한국 사람이라면 누구나 공감하고 자주 사용하는 자연스러운 표현
+4. 각 표현에 담긴 한국적 정서와 문화적 의미 설명
+5. 8개의 다양한 표현 생성 (가족, 친구, 연인 등 다양한 관계)
+6. 표현 속에 담긴 따뜻함과 정을 포함
 `);
 
 // Create chains

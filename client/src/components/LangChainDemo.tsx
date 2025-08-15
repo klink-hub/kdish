@@ -19,6 +19,8 @@ interface Recipe {
   instructions: string[];
   drama_connection?: string;
   cultural_significance?: string;
+  cooking_tips?: string[];
+  serving_suggestions?: string;
 }
 
 interface Expression {
@@ -30,7 +32,9 @@ interface Expression {
   authentic: boolean;
   usage_context: string;
   drama_connection: string;
+  cultural_meaning?: string;
   example_situation: string;
+  food_connection?: string;
 }
 
 export function LangChainDemo() {
@@ -277,6 +281,27 @@ export function LangChainDemo() {
                 <p className="text-yellow-700" data-testid="cultural-significance">{recipe.cultural_significance}</p>
               </div>
             )}
+
+            {recipe.cooking_tips && recipe.cooking_tips.length > 0 && (
+              <div className="bg-green-50 rounded-lg p-4">
+                <h4 className="font-semibold text-green-800 mb-3">요리 팁</h4>
+                <div className="space-y-2">
+                  {recipe.cooking_tips.map((tip, index) => (
+                    <div key={index} className="flex items-start gap-2">
+                      <span className="text-green-600">💡</span>
+                      <p className="text-green-700 text-sm" data-testid={`cooking-tip-${index}`}>{tip}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {recipe.serving_suggestions && (
+              <div className="bg-blue-50 rounded-lg p-4">
+                <h4 className="font-semibold text-blue-800 mb-2">함께 먹으면 좋은 음식</h4>
+                <p className="text-blue-700" data-testid="serving-suggestions">{recipe.serving_suggestions}</p>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}
@@ -315,6 +340,16 @@ export function LangChainDemo() {
                       <div className="text-sm text-gray-600" data-testid={`drama-connection-${index}`}>
                         <strong>드라마 연관성:</strong> {expr.drama_connection}
                       </div>
+                      {expr.cultural_meaning && (
+                        <div className="text-sm text-gray-600" data-testid={`cultural-meaning-${index}`}>
+                          <strong>문화적 의미:</strong> {expr.cultural_meaning}
+                        </div>
+                      )}
+                      {expr.food_connection && (
+                        <div className="text-sm text-gray-600" data-testid={`food-connection-${index}`}>
+                          <strong>음식과의 연결:</strong> {expr.food_connection}
+                        </div>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
