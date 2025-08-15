@@ -3,7 +3,7 @@ import { Navigation } from '@/components/Navigation';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { MapPin, ArrowLeft, Navigation as NavigationIcon, Star } from 'lucide-react';
+import { MapPin, ArrowLeft, Navigation as NavigationIcon, Star, Home } from 'lucide-react';
 import { useLocation } from 'wouter';
 
 export default function TravelPage() {
@@ -79,8 +79,19 @@ export default function TravelPage() {
       <Navigation />
       
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {backParams && (
-          <div className="mb-6">
+        {/* Navigation Buttons */}
+        <div className="mb-6 flex items-center space-x-4">
+          <Button
+            onClick={() => setLocation('/')}
+            variant="outline"
+            className="flex items-center space-x-2 text-gray-600 hover:text-gray-800"
+            data-testid="button-home"
+          >
+            <Home className="w-4 h-4" />
+            <span>홈으로 돌아가기</span>
+          </Button>
+          
+          {backParams && (
             <Button
               onClick={handleBackToSearch}
               variant="outline"
@@ -90,11 +101,14 @@ export default function TravelPage() {
               <ArrowLeft className="w-4 h-4" />
               <span>검색 결과로 돌아가기</span>
             </Button>
-            <p className="text-sm text-gray-500 mt-2">
+          )}
+          
+          {backParams && (
+            <p className="text-sm text-gray-500">
               검색어: "{backParams.drama}" × "{backParams.menu}"
             </p>
-          </div>
-        )}
+          )}
+        </div>
         
         <Card>
           <CardHeader>

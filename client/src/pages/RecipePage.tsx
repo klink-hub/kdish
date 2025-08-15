@@ -4,7 +4,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Utensils, Clock, Users, ChefHat, ArrowLeft, MessageCircle, MapPin } from 'lucide-react';
+import { Utensils, Clock, Users, ChefHat, ArrowLeft, MessageCircle, MapPin, Home } from 'lucide-react';
 import { useLocation } from 'wouter';
 
 export default function RecipePage() {
@@ -220,9 +220,19 @@ export default function RecipePage() {
       <Navigation />
       
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Back to Search Button */}
-        {backParams && (
-          <div className="mb-6">
+        {/* Navigation Buttons */}
+        <div className="mb-6 flex items-center space-x-4">
+          <Button
+            onClick={() => setLocation('/')}
+            variant="outline"
+            className="flex items-center space-x-2 text-gray-600 hover:text-gray-800"
+            data-testid="button-home"
+          >
+            <Home className="w-4 h-4" />
+            <span>홈으로 돌아가기</span>
+          </Button>
+          
+          {backParams && (
             <Button
               onClick={handleBackToSearch}
               variant="outline"
@@ -232,11 +242,14 @@ export default function RecipePage() {
               <ArrowLeft className="w-4 h-4" />
               <span>검색 결과로 돌아가기</span>
             </Button>
-            <p className="text-sm text-gray-500 mt-2">
+          )}
+          
+          {backParams && (
+            <p className="text-sm text-gray-500">
               검색어: "{backParams.drama}" × "{backParams.menu}"
             </p>
-          </div>
-        )}
+          )}
+        </div>
         
         {/* 종합 검색 결과 섹션 */}
         {searchResults && (
