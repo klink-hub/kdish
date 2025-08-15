@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 
-import { Upload, Loader2, ChefHat, MessageSquare, Sparkles } from 'lucide-react';
+import { Upload, Loader2, ChefHat, MessageSquare, Sparkles, MapPin, Star } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 
 interface Recipe {
@@ -37,12 +37,35 @@ interface Expression {
   food_connection?: string;
 }
 
+interface TravelDestination {
+  name: string;
+  location: string;
+  description: string;
+  rating: number;
+  visitTime: string;
+  admission: string;
+  highlights: string[];
+  tips: string[];
+  nearbyAttractions: string[];
+  transportation: string;
+  type: string;
+  drama: string;
+  category: string;
+  verified: boolean;
+  drama_connection?: string;
+  cultural_significance?: string;
+  food_connection?: string;
+  best_season?: string;
+  local_specialties?: string[];
+}
+
 export function LangChainDemo() {
   const [drama, setDrama] = useState('');
   const [menu, setMenu] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [expressions, setExpressions] = useState<Expression[]>([]);
+  const [travels, setTravels] = useState<TravelDestination[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -69,6 +92,7 @@ export function LangChainDemo() {
     setError(null);
     setRecipe(null);
     setExpressions([]);
+    setTravels([]);
 
     try {
       if (selectedFile) {
@@ -87,6 +111,7 @@ export function LangChainDemo() {
         if (result.success) {
           setRecipe(result.recipe);
           setExpressions(result.expressions || []);
+          setTravels(result.travels || []);
           setMenu(result.menu); // Update menu with identified result
         } else {
           setError(result.error || '생성에 실패했습니다');
@@ -142,7 +167,7 @@ export function LangChainDemo() {
             LangChain 한식 레시피 생성기
           </CardTitle>
           <p className="text-gray-600">
-            드라마 이름과 메뉴(또는 이미지)를 입력하면 LangChain을 사용해서 정통 한식 레시피를 생성합니다.
+            드라마 이름과 메뉴(또는 이미지)를 입력하면 LangChain을 사용해서 정통 한식 레시피, 한국어 표현, 여행지 정보를 생성합니다.
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -203,7 +228,7 @@ export function LangChainDemo() {
             ) : (
               <>
                 <ChefHat className="h-4 w-4 mr-2" />
-                한식 레시피 생성하기
+                한식 콘텐츠 생성하기
               </>
             )}
           </Button>
@@ -348,6 +373,123 @@ export function LangChainDemo() {
                       {expr.food_connection && (
                         <div className="text-sm text-gray-600" data-testid={`food-connection-${index}`}>
                           <strong>음식과의 연결:</strong> {expr.food_connection}
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {travels.length > 0 && (
+        <Card data-testid="travels-result">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <MapPin className="h-6 w-6" />
+              관련 여행지
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-6">
+              {travels.map((travel, index) => (
+                <Card key={index} className="border-l-4 border-l-green-500" data-testid={`travel-${index}`}>
+                  <CardContent className="pt-4">
+                    <div className="space-y-4">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="text-xl font-bold text-green-700" data-testid={`travel-name-${index}`}>
+                            {travel.name}
+                          </div>
+                          <div className="text-gray-600" data-testid={`travel-location-${index}`}>
+                            📍 {travel.location}
+                          </div>
+                          <div className="text-sm text-gray-700 mt-2" data-testid={`travel-description-${index}`}>
+                            {travel.description}
+                          </div>
+                        </div>
+                        <div className="flex flex-col items-end gap-2">
+                          <div className="flex items-center gap-1">
+                            <Star className="h-4 w-4 text-yellow-500 fill-current" />
+                            <span className="text-sm font-medium" data-testid={`travel-rating-${index}`}>{travel.rating}</span>
+                          </div>
+                          <Badge variant="outline" data-testid={`travel-time-${index}`}>{travel.visitTime}</Badge>
+                        </div>
+                      </div>
+
+                      {travel.drama_connection && (
+                        <div className="bg-green-50 rounded-lg p-3">
+                          <h5 className="font-semibold text-green-800 text-sm mb-1">드라마 연관성</h5>
+                          <p className="text-green-700 text-sm" data-testid={`travel-drama-connection-${index}`}>
+                            {travel.drama_connection}
+                          </p>
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <h5 className="font-semibold text-sm mb-2">주요 볼거리</h5>
+                          <div className="space-y-1">
+                            {travel.highlights.map((highlight, hIndex) => (
+                              <div key={hIndex} className="text-sm text-gray-600 flex items-center gap-2">
+                                <span className="text-green-600">✨</span>
+                                <span data-testid={`travel-highlight-${index}-${hIndex}`}>{highlight}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div>
+                          <h5 className="font-semibold text-sm mb-2">여행 팁</h5>
+                          <div className="space-y-1">
+                            {travel.tips.map((tip, tIndex) => (
+                              <div key={tIndex} className="text-sm text-gray-600 flex items-start gap-2">
+                                <span className="text-blue-600">💡</span>
+                                <span data-testid={`travel-tip-${index}-${tIndex}`}>{tip}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                        <div>
+                          <h5 className="font-semibold mb-1">교통편</h5>
+                          <p className="text-gray-600" data-testid={`travel-transportation-${index}`}>{travel.transportation}</p>
+                        </div>
+                        <div>
+                          <h5 className="font-semibold mb-1">입장료</h5>
+                          <p className="text-gray-600" data-testid={`travel-admission-${index}`}>{travel.admission}</p>
+                        </div>
+                        {travel.best_season && (
+                          <div>
+                            <h5 className="font-semibold mb-1">최적 계절</h5>
+                            <p className="text-gray-600" data-testid={`travel-season-${index}`}>{travel.best_season}</p>
+                          </div>
+                        )}
+                      </div>
+
+                      {travel.food_connection && (
+                        <div className="bg-orange-50 rounded-lg p-3">
+                          <h5 className="font-semibold text-orange-800 text-sm mb-1">음식과의 연결</h5>
+                          <p className="text-orange-700 text-sm" data-testid={`travel-food-connection-${index}`}>
+                            {travel.food_connection}
+                          </p>
+                        </div>
+                      )}
+
+                      {travel.local_specialties && travel.local_specialties.length > 0 && (
+                        <div>
+                          <h5 className="font-semibold text-sm mb-2">지역 특산품</h5>
+                          <div className="flex flex-wrap gap-2">
+                            {travel.local_specialties.map((specialty, sIndex) => (
+                              <Badge key={sIndex} variant="secondary" data-testid={`travel-specialty-${index}-${sIndex}`}>
+                                {specialty}
+                              </Badge>
+                            ))}
+                          </div>
                         </div>
                       )}
                     </div>

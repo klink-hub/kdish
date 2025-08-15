@@ -31,10 +31,17 @@ Preferred communication style: Simple, everyday language.
   - /api/langchain/recipe - Drama and menu based recipe generation
   - /api/langchain/analyze-image - Korean food image identification
   - /api/langchain/complete - Full content generation with image support
-- **Frontend Component**: Created LangChainDemo component (/langchain route)
+- **Korean Travel Destinations**: Added LangChain-powered travel destination generation
+  - Generated authentic Korean travel locations connected to dramas and food
+  - Included filming locations, cultural sites, and food districts
+  - Added practical travel information: transportation, admission, best seasons
+  - Connected destinations to drama scenes and cultural significance
+  - Provided local specialties and insider travel tips
+- **Frontend Component**: Enhanced LangChainDemo component (/langchain route)
   - Interactive interface for testing LangChain Korean recipe generation
   - Support for both text input and image upload
   - Display of enhanced recipe format with cultural information
+  - Added travel destinations section with detailed travel information
 
 # Previous Changes (August 12, 2025)
 

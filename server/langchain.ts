@@ -92,6 +92,45 @@ const koreanExpressionsPrompt = PromptTemplate.fromTemplate(`
 6. 표현 속에 담긴 따뜻함과 정을 포함
 `);
 
+// Korean Travel Destinations Generation Chain
+const koreanTravelPrompt = PromptTemplate.fromTemplate(`
+드라마 "{drama}"와 음식 "{menu}"와 관련된 한국 여행지 정보를 생성해주세요.
+
+다음 형식의 JSON 배열로 응답해주세요:
+[
+  {{
+    "name": "여행지 이름",
+    "location": "구체적인 위치 (시/구/동)",
+    "description": "자연스럽고 따뜻한 여행지 설명",
+    "rating": 4.5,
+    "visitTime": "권장 방문 시간",
+    "admission": "입장료 정보",
+    "highlights": ["주요 볼거리 1", "주요 볼거리 2", "주요 볼거리 3"],
+    "tips": ["실용적인 여행 팁 1", "현지인 추천 팁 2", "숨겨진 명소 팁 3"],
+    "nearbyAttractions": ["주변 관광지 1", "맛집 정보", "쇼핑 장소"],
+    "transportation": "교통편 정보",
+    "type": "여행지 유형 (filming_location/cultural_site/food_district)",
+    "drama": "{drama}",
+    "category": "카테고리 (authentic_location/cultural_experience/food_tour)",
+    "verified": true,
+    "drama_connection": "드라마 '{drama}'의 구체적인 장면이나 스토리와 연결",
+    "cultural_significance": "이 장소가 한국 문화에서 갖는 의미",
+    "food_connection": "'{menu}' 음식과 이 장소의 자연스러운 연결점",
+    "best_season": "방문하기 가장 좋은 계절과 이유",
+    "local_specialties": ["이 지역 특산품이나 유명 음식"]
+  }}
+]
+
+요구사항:
+1. 드라마 '{drama}'의 실제 촬영지나 드라마 분위기와 어울리는 한국 명소
+2. '{menu}' 음식을 맛볼 수 있거나 관련된 문화 체험이 가능한 장소
+3. 실제 존재하는 한국의 관광지, 문화 유적지, 음식 거리 등
+4. 각 장소의 독특한 매력과 방문 가치 설명
+5. 실용적이고 현지인만 아는 팁 포함
+6. 3개의 다양한 여행지 생성 (촬영지/문화 체험/음식 투어)
+7. 계절별 추천과 현실적인 교통편 정보
+`);
+
 // Create chains
 const recipeChain = RunnableSequence.from([
   koreanRecipePrompt,
@@ -107,6 +146,12 @@ const imageAnalysisChain = RunnableSequence.from([
 
 const expressionsChain = RunnableSequence.from([
   koreanExpressionsPrompt,
+  model,
+  new StringOutputParser(),
+]);
+
+const travelChain = RunnableSequence.from([
+  koreanTravelPrompt,
   model,
   new StringOutputParser(),
 ]);
@@ -172,6 +217,26 @@ export class LangChainKoreanRecipeService {
     }
   }
 
+  // Generate Korean travel destinations using LangChain
+  async generateKoreanTravelDestinations(drama: string, menu: string) {
+    try {
+      console.log(`🔗 LangChain: Generating Korean travel destinations for "${drama}" - "${menu}"`);
+      
+      const result = await travelChain.invoke({
+        drama: drama,
+        menu: menu
+      });
+
+      const destinations = JSON.parse(result);
+      console.log(`✅ LangChain: Generated ${destinations.length} Korean travel destinations`);
+      
+      return destinations;
+    } catch (error) {
+      console.error('❌ LangChain travel generation failed:', error);
+      throw new Error(`Failed to generate Korean travel destinations: ${error}`);
+    }
+  }
+
   // Complete Korean content generation pipeline
   async generateCompleteKoreanContent(drama: string, menu: string, imageBuffer?: Buffer, mimeType?: string) {
     try {
@@ -186,9 +251,10 @@ export class LangChainKoreanRecipeService {
       }
 
       // Generate all content in parallel
-      const [recipe, expressions] = await Promise.all([
+      const [recipe, expressions, travels] = await Promise.all([
         this.generateKoreanRecipe(drama, finalMenu),
-        this.generateKoreanExpressions(drama, finalMenu)
+        this.generateKoreanExpressions(drama, finalMenu),
+        this.generateKoreanTravelDestinations(drama, finalMenu)
       ]);
 
       console.log(`✅ LangChain: Complete Korean content generation finished`);
@@ -197,6 +263,7 @@ export class LangChainKoreanRecipeService {
         menu: finalMenu,
         recipe: recipe,
         expressions: expressions,
+        travels: travels,
         source: 'langchain'
       };
     } catch (error) {

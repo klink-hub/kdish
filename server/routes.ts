@@ -499,6 +499,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // LangChain-powered travel destinations generation
+  app.post('/api/langchain/travel', async (req, res) => {
+    try {
+      const { drama, menu } = req.body;
+      
+      if (!drama || !menu) {
+        return res.status(400).json({ error: 'Drama and menu are required' });
+      }
+
+      console.log(`🔗 LangChain travel request: "${drama}" - "${menu}"`);
+      
+      const { langChainService } = await import('./langchain');
+      const destinations = await langChainService.generateKoreanTravelDestinations(drama, menu);
+      
+      res.json({
+        success: true,
+        drama,
+        menu,
+        destinations,
+        source: 'langchain'
+      });
+    } catch (error) {
+      console.error('LangChain travel generation error:', error);
+      res.status(500).json({ 
+        success: false,
+        error: 'Failed to generate Korean travel destinations with LangChain',
+        message: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   // LangChain-powered complete Korean content generation
   app.post('/api/langchain/complete', upload.single('image'), async (req, res) => {
     try {
