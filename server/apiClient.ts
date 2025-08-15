@@ -138,10 +138,22 @@ class APIClient {
         console.log(`📋 Recipe details:`, predefinedRecipes[0]);
         // For predefined recipes, use Gemini-generated expressions for drama/menu context
         const geminiExpressions = await this.generateGeminiExpressions(drama, menu);
+        // Generate travel destinations with LangChain for better quality
+        let langchainTravels;
+        try {
+          console.log(`🔗 Using LangChain for travel generation: ${drama} - ${menu}`);
+          const { langChainService } = await import('./langchain');
+          langchainTravels = await langChainService.generateKoreanTravelDestinations(drama, menu);
+          console.log(`✅ LangChain generated ${langchainTravels.length} travel destinations`);
+        } catch (error) {
+          console.error('❌ LangChain travel generation failed, falling back to Gemini:', error);
+          langchainTravels = this.generateOptimizedTravelData(drama);
+        }
+
         const result = {
           recipes: predefinedRecipes, // This should already be only 1 recipe
           expressions: geminiExpressions.length > 0 ? geminiExpressions : this.generateMenuSpecificExpressions(menu, drama),
-          travels: this.generateOptimizedTravelData(drama)
+          travels: langchainTravels
         };
         
         searchCache.setWithCustomTTL(cacheKey, result, 1800);
