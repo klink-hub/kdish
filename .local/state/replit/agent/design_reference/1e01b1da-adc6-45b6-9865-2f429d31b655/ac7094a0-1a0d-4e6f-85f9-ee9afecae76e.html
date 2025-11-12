@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K-Drama Recipe Explorer | 드라마 레시피 탐험</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'korean-red': '#E53E3E',
+                        'korean-orange': '#DD6B20',
+                        'korean-teal': '#38B2AC',
+                        'korean-purple': '#805AD5',
+                        'korean-pink': '#FED7D7',
+                        'korean-light': '#FFF5F5'
+                    },
+                    fontFamily: {
+                        'korean': ['Inter', 'Noto Sans KR', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .card-hover {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 10px 10px -5px rgb(0 0 0 / 0.04);
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #FFF5F5 0%, #FED7D7 100%);
+        }
+
+        .korean-pattern {
+            background-image: radial-gradient(circle at 25% 25%, #FED7D7 0%, transparent 50%), 
+                              radial-gradient(circle at 75% 75%, #E53E3E20 0%, transparent 50%);
+        }
+    </style>
+</head>
+<body class="font-korean bg-gray-50 min-h-screen">
+    <!-- @COMPONENT: Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-tv text-korean-red text-2xl mr-3"></i>
+                    <h1 class="text-xl font-bold text-gray-900">드라마 레시피 탐험</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="langToggle" class="px-3 py-1 text-sm bg-gray-100 rounded-full hover:bg-gray-200 transition-colors">
+                        <i class="fas fa-language mr-1"></i>
+                        <span data-lang-ko="EN" data-lang-en="한국어">EN</span>
+                    </button>
+                    <button id="homeBtn" class="text-gray-600 hover:text-korean-red transition-colors">
+                        <i class="fas fa-home text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- @COMPONENT: HomePage -->
+        <div id="homePage" class="page active">
+            <div class="text-center mb-12">
+                <!-- Korean traditional pattern background for hero section -->
+                <div class="korean-pattern rounded-3xl p-8 mb-8">
+                    <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
+                        <span data-lang-ko="드라마 속 맛있는 여행을 시작하세요" data-lang-en="Start Your Delicious K-Drama Journey">드라마 속 맛있는 여행을 시작하세요</span>
+                    </h2>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                        <span data-lang-ko="좋아하는 드라마와 메뉴를 입력하면 레시피, 한국어 표현, 그리고 여행지까지 한번에!" data-lang-en="Enter your favorite K-drama and menu to get recipes, Korean expressions, and travel destinations all at once!">좋아하는 드라마와 메뉴를 입력하면 레시피, 한국어 표현, 그리고 여행지까지 한번에!</span>
+                    </p>
+                </div>
+
+                <!-- Input Form -->
+                <div class="bg-white rounded-2xl shadow-lg p-8 max-w-md mx-auto">
+                    <form id="dramaForm">
+                        <div class="mb-6">
+                            <label for="drama" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-tv mr-2 text-korean-red"></i>
+                                <span data-lang-ko="드라마 제목" data-lang-en="K-Drama Title">드라마 제목</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                id="drama" 
+                                data-mock="true"
+                                placeholder="예: 사랑의 불시착" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-korean-red focus:border-transparent transition-colors"
+                                required
+                            >
+                        </div>
+                        
+                        <div class="mb-8">
+                            <label for="menu" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-utensils mr-2 text-korean-orange"></i>
+                                <span data-lang-ko="음식/메뉴" data-lang-en="Food/Menu">음식/메뉴</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                id="menu" 
+                                data-mock="true"
+                                placeholder="예: 김치찌개" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-korean-red focus:border-transparent transition-colors"
+                                required
+                            >
+                        </div>
+                        
+                        <button 
+                            type="submit" 
+                            class="w-full bg-korean-red hover:bg-red-600 text-white font-semibold py-4 px-6 rounded-xl transition-all transform hover:scale-105 focus:ring-2 focus:ring-offset-2 focus:ring-korean-red"
+                            data-event="click:handleSubmit"
+                        >
+                            <i class="fas fa-search mr-2"></i>
+                            <span data-lang-ko="레시피 찾기" data-lang-en="Find Recipe">레시피 찾기</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Features Preview -->
+                <div class="grid md:grid-cols-3 gap-6 mt-12">
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+                        <div class="w-12 h-12 bg-korean-red rounded-xl flex items-center justify-center mb-4 mx-auto">
+                            <i class="fas fa-utensils text-white text-xl"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-900 mb-2" data-lang-ko="드라마 레시피" data-lang-en="K-Drama Recipes">드라마 레시피</h3>
+                        <p class="text-sm text-gray-600" data-lang-ko="드라마 속 장면과 함께하는 특별한 레시피" data-lang-en="Special recipes with K-drama scenes">드라마 속 장면과 함께하는 특별한 레시피</p>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+                        <div class="w-12 h-12 bg-korean-teal rounded-xl flex items-center justify-center mb-4 mx-auto">
+                            <i class="fas fa-comment text-white text-xl"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-900 mb-2" data-lang-ko="한국어 표현" data-lang-en="Korean Expressions">한국어 표현</h3>
+                        <p class="text-sm text-gray-600" data-lang-ko="드라마와 음식 관련 유용한 한국어" data-lang-en="Useful Korean expressions for drama and food">드라마와 음식 관련 유용한 한국어</p>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+                        <div class="w-12 h-12 bg-korean-purple rounded-xl flex items-center justify-center mb-4 mx-auto">
+                            <i class="fas fa-map-marker-alt text-white text-xl"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-900 mb-2" data-lang-ko="여행지 추천" data-lang-en="Travel Destinations">여행지 추천</h3>
+                        <p class="text-sm text-gray-600" data-lang-ko="드라마 촬영지와 관련 명소 정보" data-lang-en="Filming locations and related attractions">드라마 촬영지와 관련 명소 정보</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: HomePage -->
+
+        <!-- @COMPONENT: RecipePage -->
+        <div id="recipePage" class="page">
+            <div class="mb-6">
+                <button id="backBtn" class="flex items-center text-korean-red hover:text-red-600 transition-colors mb-4">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    <span data-lang-ko="돌아가기" data-lang-en="Back">돌아가기</span>
+                </button>
+                
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <!-- Recipe Header -->
+                    <div class="gradient-bg p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h2 class="text-2xl font-bold text-gray-900 mb-2" data-bind="recipe.title" data-mock="true">김치찌개</h2>
+                                <p class="text-korean-red font-medium" data-bind="drama.title" data-mock="true">사랑의 불시착에서</p>
+                            </div>
+                            <div class="text-right">
+                                <div class="flex items-center text-sm text-gray-600 mb-1">
+                                    <i class="fas fa-clock mr-1"></i>
+                                    <span data-mock="true">30분</span>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-600">
+                                    <i class="fas fa-users mr-1"></i>
+                                    <span data-mock="true">4인분</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recipe Content -->
+                    <div class="p-6">
+                        <!-- Drama Scene Reference -->
+                        <div class="bg-korean-light rounded-xl p-4 mb-6">
+                            <h3 class="font-semibold text-gray-900 mb-2 flex items-center">
+                                <i class="fas fa-tv mr-2 text-korean-red"></i>
+                                <span data-lang-ko="드라마 속 이 장면" data-lang-en="Scene from K-Drama">드라마 속 이 장면</span>
+                            </h3>
+                            <p class="text-gray-700 text-sm" data-mock="true">
+                                윤세리가 북한에서 처음 김치찌개를 맛보며 감동받는 장면. 정혁이 직접 끓여준 따뜻한 김치찌개의 맛에 눈물을 흘리는 명장면입니다.
+                            </p>
+                        </div>
+
+                        <!-- Ingredients -->
+                        <div class="mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                <i class="fas fa-list mr-2 text-korean-orange"></i>
+                                <span data-lang-ko="재료" data-lang-en="Ingredients">재료</span>
+                            </h3>
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <!-- @MAP: ingredients.map(ingredient => ( -->
+                                <div class="flex items-center p-3 bg-gray-50 rounded-lg" data-mock="true">
+                                    <i class="fas fa-dot-circle text-korean-red text-xs mr-3"></i>
+                                    <span class="text-sm">돼지고기 200g</span>
+                                </div>
+                                <div class="flex items-center p-3 bg-gray-50 rounded-lg" data-mock="true">
+                                    <i class="fas fa-dot-circle text-korean-red text-xs mr-3"></i>
+                                    <span class="text-sm">김치 300g</span>
+                                </div>
+                                <div class="flex items-center p-3 bg-gray-50 rounded-lg" data-mock="true">
+                                    <i class="fas fa-dot-circle text-korean-red text-xs mr-3"></i>
+                                    <span class="text-sm">두부 1/2모</span>
+                                </div>
+                                <div class="flex items-center p-3 bg-gray-50 rounded-lg" data-mock="true">
+                                    <i class="fas fa-dot-circle text-korean-red text-xs mr-3"></i>
+                                    <span class="text-sm">대파 1대</span>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+                        </div>
+
+                        <!-- Cooking Steps -->
+                        <div class="mb-8">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                <i class="fas fa-tasks mr-2 text-korean-teal"></i>
+                                <span data-lang-ko="요리 과정" data-lang-en="Cooking Steps">요리 과정</span>
+                            </h3>
+                            <!-- @MAP: steps.map((step, index) => ( -->
+                            <div class="flex mb-4" data-mock="true">
+                                <div class="flex-shrink-0 w-8 h-8 bg-korean-red text-white rounded-full flex items-center justify-center text-sm font-semibold mr-4">1</div>
+                                <p class="text-gray-700 pt-1">돼지고기를 한입 크기로 썰고, 김치는 적당한 크기로 썰어 준비합니다.</p>
+                            </div>
+                            <div class="flex mb-4" data-mock="true">
+                                <div class="flex-shrink-0 w-8 h-8 bg-korean-red text-white rounded-full flex items-center justify-center text-sm font-semibold mr-4">2</div>
+                                <p class="text-gray-700 pt-1">팬에 기름을 두르고 돼지고기를 볶다가 김치를 넣고 함께 볶습니다.</p>
+                            </div>
+                            <div class="flex mb-4" data-mock="true">
+                                <div class="flex-shrink-0 w-8 h-8 bg-korean-red text-white rounded-full flex items-center justify-center text-sm font-semibold mr-4">3</div>
+                                <p class="text-gray-700 pt-1">물을 붓고 끓어오르면 두부와 대파를 넣고 10분 정도 더 끓입니다.</p>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <button id="expressionsBtn" class="card-hover bg-korean-teal hover:bg-teal-600 text-white font-semibold py-4 px-6 rounded-xl transition-all">
+                                <i class="fas fa-comment mr-2"></i>
+                                <span data-lang-ko="한글 표현 보기" data-lang-en="View Korean Expressions">한글 표현 보기</span>
+                            </button>
+                            <button id="destinationsBtn" class="card-hover bg-korean-purple hover:bg-purple-600 text-white font-semibold py-4 px-6 rounded-xl transition-all">
+                                <i class="fas fa-map-marker-alt mr-2"></i>
+                                <span data-lang-ko="여행지 보기" data-lang-en="View Destinations">여행지 보기</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: RecipePage -->
+
+        <!-- @COMPONENT: ExpressionsPage -->
+        <div id="expressionsPage" class="page">
+            <div class="mb-6">
+                <button class="back-btn flex items-center text-korean-red hover:text-red-600 transition-colors mb-4">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    <span data-lang-ko="돌아가기" data-lang-en="Back">돌아가기</span>
+                </button>
+                
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="text-center mb-8">
+                        <div class="w-16 h-16 bg-korean-teal rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-comment text-white text-2xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-900 mb-2">
+                            <span data-lang-ko="유용한 한국어 표현" data-lang-en="Useful Korean Expressions">유용한 한국어 표현</span>
+                        </h2>
+                        <p class="text-gray-600" data-mock="true">사랑의 불시착 × 김치찌개</p>
+                    </div>
+
+                    <!-- Drama Expressions -->
+                    <div class="mb-8">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                            <i class="fas fa-tv mr-2 text-korean-red"></i>
+                            <span data-lang-ko="드라마 속 표현" data-lang-en="Drama Expressions">드라마 속 표현</span>
+                        </h3>
+                        <!-- @MAP: dramaExpressions.map(expression => ( -->
+                        <div class="bg-korean-light rounded-xl p-4 mb-3" data-mock="true">
+                            <div class="flex items-start">
+                                <i class="fas fa-quote-left text-korean-red text-sm mr-3 mt-1"></i>
+                                <div>
+                                    <p class="font-medium text-gray-900 mb-1">이게 뭔가요? 너무 맛있어요!</p>
+                                    <p class="text-sm text-gray-600 mb-2">What is this? It's so delicious!</p>
+                                    <p class="text-xs text-korean-red">- 윤세리가 김치찌개를 처음 맛볼 때</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-korean-light rounded-xl p-4 mb-3" data-mock="true">
+                            <div class="flex items-start">
+                                <i class="fas fa-quote-left text-korean-red text-sm mr-3 mt-1"></i>
+                                <div>
+                                    <p class="font-medium text-gray-900 mb-1">마음을 담아서 끓였어요</p>
+                                    <p class="text-sm text-gray-600 mb-2">I put my heart into cooking this</p>
+                                    <p class="text-xs text-korean-red">- 정혁이 요리를 대접하며</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+
+                    <!-- Food Expressions -->
+                    <div class="mb-8">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                            <i class="fas fa-utensils mr-2 text-korean-orange"></i>
+                            <span data-lang-ko="음식 관련 표현" data-lang-en="Food Expressions">음식 관련 표현</span>
+                        </h3>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <!-- @MAP: foodExpressions.map(expression => ( -->
+                            <div class="border border-gray-200 rounded-xl p-4" data-mock="true">
+                                <p class="font-medium text-gray-900 mb-1">김치찌개가 정말 맛있어요</p>
+                                <p class="text-sm text-gray-600">Kimchi stew is really delicious</p>
+                            </div>
+                            <div class="border border-gray-200 rounded-xl p-4" data-mock="true">
+                                <p class="font-medium text-gray-900 mb-1">더 드세요</p>
+                                <p class="text-sm text-gray-600">Please eat more</p>
+                            </div>
+                            <div class="border border-gray-200 rounded-xl p-4" data-mock="true">
+                                <p class="font-medium text-gray-900 mb-1">집밥이 그리워요</p>
+                                <p class="text-sm text-gray-600">I miss home-cooked meals</p>
+                            </div>
+                            <div class="border border-gray-200 rounded-xl p-4" data-mock="true">
+                                <p class="font-medium text-gray-900 mb-1">정말 맛있게 먹었어요</p>
+                                <p class="text-sm text-gray-600">I really enjoyed the meal</p>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+
+                    <!-- Practice Section -->
+                    <div class="bg-gradient-to-r from-korean-teal to-korean-purple rounded-xl p-6 text-white">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i class="fas fa-microphone mr-2"></i>
+                            <span data-lang-ko="발음 연습해보세요" data-lang-en="Practice Pronunciation">발음 연습해보세요</span>
+                        </h3>
+                        <p class="text-sm opacity-90 mb-4" data-lang-ko="위의 표현들을 소리내어 읽어보세요. 드라마를 보며 함께 따라해보는 것도 좋은 방법입니다!" data-lang-en="Try reading the expressions above out loud. It's also great to practice along while watching K-dramas!">
+                            위의 표현들을 소리내어 읽어보세요. 드라마를 보며 함께 따라해보는 것도 좋은 방법입니다!
+                        </p>
+                        <button class="bg-white text-korean-teal px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-100 transition-colors">
+                            <i class="fas fa-play mr-2"></i>
+                            <!-- TODO: Implement audio pronunciation -->
+                            <span data-lang-ko="발음 듣기" data-lang-en="Listen to Pronunciation">발음 듣기</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: ExpressionsPage -->
+
+        <!-- @COMPONENT: DestinationsPage -->
+        <div id="destinationsPage" class="page">
+            <div class="mb-6">
+                <button class="back-btn flex items-center text-korean-red hover:text-red-600 transition-colors mb-4">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    <span data-lang-ko="돌아가기" data-lang-en="Back">돌아가기</span>
+                </button>
+                
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="text-center mb-8">
+                        <div class="w-16 h-16 bg-korean-purple rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-map-marker-alt text-white text-2xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-900 mb-2">
+                            <span data-lang-ko="추천 여행지" data-lang-en="Recommended Destinations">추천 여행지</span>
+                        </h2>
+                        <p class="text-gray-600" data-mock="true">사랑의 불시착 촬영지와 김치찌개 맛집</p>
+                    </div>
+
+                    <!-- Filming Locations -->
+                    <div class="mb-8">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                            <i class="fas fa-video mr-2 text-korean-red"></i>
+                            <span data-lang-ko="주요 촬영지" data-lang-en="Main Filming Locations">주요 촬영지</span>
+                        </h3>
+                        
+                        <!-- @MAP: filmingLocations.map(location => ( -->
+                        <div class="card-hover bg-white border border-gray-200 rounded-xl p-4 mb-4" data-mock="true">
+                            <div class="flex items-start">
+                                <!-- Scenic mountain landscape with small village nestled in valley -->
+                                <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=250" alt="Swiss mountain landscape" class="w-24 h-16 rounded-lg object-cover mr-4" />
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-gray-900 mb-1">시그루나우 마을 (스위스)</h4>
+                                    <p class="text-sm text-gray-600 mb-2">세리가 불시착한 아름다운 마을</p>
+                                    <div class="flex items-center text-xs text-korean-purple">
+                                        <i class="fas fa-map-pin mr-1"></i>
+                                        <span>스위스 베른주</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card-hover bg-white border border-gray-200 rounded-xl p-4 mb-4" data-mock="true">
+                            <div class="flex items-start">
+                                <!-- Traditional Korean hanok village with tiled roofs -->
+                                <img src="https://pixabay.com/get/gaf03f3223e98e1fb0f071a66624a959ed8b24544b8e21372bb71daa519600826b13c2056bb6338325c8ec8d09c89f1becced8c6d1c38d6e07a7ea8a246d41fc7_1280.jpg" alt="Korean traditional hanok village" class="w-24 h-16 rounded-lg object-cover mr-4" />
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-gray-900 mb-1">북촌 한옥마을</h4>
+                                    <p class="text-sm text-gray-600 mb-2">서울 전통가옥이 보존된 아름다운 마을</p>
+                                    <div class="flex items-center text-xs text-korean-purple">
+                                        <i class="fas fa-map-pin mr-1"></i>
+                                        <span>서울 종로구</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+
+                    <!-- Food Destinations -->
+                    <div class="mb-8">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                            <i class="fas fa-utensils mr-2 text-korean-orange"></i>
+                            <span data-lang-ko="김치찌개 맛집" data-lang-en="Best Kimchi Stew Restaurants">김치찌개 맛집</span>
+                        </h3>
+                        
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <!-- @MAP: restaurants.map(restaurant => ( -->
+                            <div class="card-hover bg-white border border-gray-200 rounded-xl p-4" data-mock="true">
+                                <!-- Traditional Korean restaurant interior with wooden tables and warm lighting -->
+                                <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=200" alt="Traditional Korean restaurant" class="w-full h-32 rounded-lg object-cover mb-3" />
+                                <h4 class="font-medium text-gray-900 mb-1">할머니네 김치찌개</h4>
+                                <p class="text-sm text-gray-600 mb-2">3대째 이어온 전통 김치찌개 전문점</p>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center text-xs text-korean-orange">
+                                        <i class="fas fa-map-pin mr-1"></i>
+                                        <span>명동 · 중구</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <i class="fas fa-star text-yellow-400 text-xs mr-1"></i>
+                                        <span class="text-xs text-gray-600">4.8</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="card-hover bg-white border border-gray-200 rounded-xl p-4" data-mock="true">
+                                <!-- Cozy Korean home-style restaurant with warm atmosphere -->
+                                <img src="https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=200" alt="Cozy Korean home-style restaurant" class="w-full h-32 rounded-lg object-cover mb-3" />
+                                <h4 class="font-medium text-gray-900 mb-1">엄마손맛 김치찌개</h4>
+                                <p class="text-sm text-gray-600 mb-2">집에서 끓인 것처럼 깊은 맛의 김치찌개</p>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center text-xs text-korean-orange">
+                                        <i class="fas fa-map-pin mr-1"></i>
+                                        <span>홍대 · 마포구</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <i class="fas fa-star text-yellow-400 text-xs mr-1"></i>
+                                        <span class="text-xs text-gray-600">4.6</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+
+                    <!-- Travel Tips -->
+                    <div class="bg-gradient-to-r from-korean-purple to-korean-red rounded-xl p-6 text-white">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i class="fas fa-lightbulb mr-2"></i>
+                            <span data-lang-ko="여행 팁" data-lang-en="Travel Tips">여행 팁</span>
+                        </h3>
+                        <div class="grid md:grid-cols-2 gap-4 text-sm">
+                            <div class="flex items-start" data-mock="true">
+                                <i class="fas fa-check-circle mr-2 mt-0.5 text-korean-light"></i>
+                                <span>지하철 1일권을 구매하면 더 저렴하게 이동할 수 있어요</span>
+                            </div>
+                            <div class="flex items-start" data-mock="true">
+                                <i class="fas fa-check-circle mr-2 mt-0.5 text-korean-light"></i>
+                                <span>한국어 번역 앱을 미리 설치해두세요</span>
+                            </div>
+                            <div class="flex items-start" data-mock="true">
+                                <i class="fas fa-check-circle mr-2 mt-0.5 text-korean-light"></i>
+                                <span>맛집은 점심시간을 피해서 방문하는 것이 좋아요</span>
+                            </div>
+                            <div class="flex items-start" data-mock="true">
+                                <i class="fas fa-check-circle mr-2 mt-0.5 text-korean-light"></i>
+                                <span>현금 결제를 선호하는 곳들이 많으니 현금을 준비하세요</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: DestinationsPage -->
+    </div>
+
+    <script>
+        // TODO: Implement React Router for production
+        // TODO: Implement business logic, API calls, and state management
+        
+        (function() {
+            // Page navigation logic
+            const pages = {
+                home: document.getElementById('homePage'),
+                recipe: document.getElementById('recipePage'),
+                expressions: document.getElementById('expressionsPage'),
+                destinations: document.getElementById('destinationsPage')
+            };
+
+            let currentPage = 'home';
+            let pageHistory = ['home'];
+
+            function showPage(pageId) {
+                // Hide all pages
+                Object.values(pages).forEach(page => {
+                    if (page) page.classList.remove('active');
+                });
+
+                // Show target page
+                if (pages[pageId]) {
+                    pages[pageId].classList.add('active');
+                    currentPage = pageId;
+                    
+                    // Update history
+                    if (pageHistory[pageHistory.length - 1] !== pageId) {
+                        pageHistory.push(pageId);
+                    }
+                }
+            }
+
+            function goBack() {
+                if (pageHistory.length > 1) {
+                    pageHistory.pop(); // Remove current page
+                    const previousPage = pageHistory[pageHistory.length - 1];
+                    showPage(previousPage);
+                }
+            }
+
+            // Event listeners
+            const dramaForm = document.getElementById('dramaForm');
+            if (dramaForm) {
+                dramaForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    // TODO: Process form data and fetch recipe
+                    showPage('recipe');
+                });
+            }
+
+            // Navigation buttons
+            const homeBtn = document.getElementById('homeBtn');
+            if (homeBtn) {
+                homeBtn.addEventListener('click', () => {
+                    pageHistory = ['home'];
+                    showPage('home');
+                });
+            }
+
+            const backBtn = document.getElementById('backBtn');
+            if (backBtn) {
+                backBtn.addEventListener('click', goBack);
+            }
+
+            document.querySelectorAll('.back-btn').forEach(btn => {
+                btn.addEventListener('click', goBack);
+            });
+
+            const expressionsBtn = document.getElementById('expressionsBtn');
+            if (expressionsBtn) {
+                expressionsBtn.addEventListener('click', () => showPage('expressions'));
+            }
+
+            const destinationsBtn = document.getElementById('destinationsBtn');
+            if (destinationsBtn) {
+                destinationsBtn.addEventListener('click', () => showPage('destinations'));
+            }
+
+            // Language toggle functionality
+            const langToggle = document.getElementById('langToggle');
+            let currentLang = 'ko';
+
+            if (langToggle) {
+                langToggle.addEventListener('click', function() {
+                    currentLang = currentLang === 'ko' ? 'en' : 'ko';
+                    
+                    document.querySelectorAll('[data-lang-ko]').forEach(element => {
+                        const text = currentLang === 'ko' ? 
+                            element.getAttribute('data-lang-ko') : 
+                            element.getAttribute('data-lang-en');
+                        element.textContent = text;
+                    });
+                    
+                    // Update language toggle button
+                    const toggleText = langToggle.querySelector('span');
+                    if (toggleText) {
+                        toggleText.textContent = currentLang === 'ko' ? 'EN' : '한국어';
+                    }
+                });
+            }
+
+            // Initialize keyboard navigation
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && currentPage !== 'home') {
+                    goBack();
+                }
+            });
+
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K-Drama Recipe & Culture Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'korean-red': '#DC2626',
+                        'korean-red-light': '#F87171',
+                        'korean-gold': '#F59E0B',
+                        'korean-green': '#10B981'
+                    },
+                    fontFamily: {
+                        'korean': ['Noto Sans KR', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- @COMPONENT: Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-korean-red to-korean-red-light rounded-lg flex items-center justify-center">
+                        <i class="fas fa-utensils text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900">K-Drama Hub</h1>
+                        <p class="text-xs text-gray-500">드라마 & 한국 문화</p>
+                    </div>
+                </div>
+                
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#" class="text-gray-700 hover:text-korean-red transition-colors">홈</a>
+                    <a href="#" class="text-gray-700 hover:text-korean-red transition-colors">레시피</a>
+                    <a href="#" class="text-gray-700 hover:text-korean-red transition-colors">한글표현</a>
+                    <a href="#" class="text-gray-700 hover:text-korean-red transition-colors">여행지</a>
+                </nav>
+
+                <div class="flex items-center space-x-4">
+                    <button data-event="click:toggleSearch" class="p-2 text-gray-400 hover:text-gray-600 transition-colors">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <button data-event="click:handleLogin" class="bg-korean-red text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors font-medium">
+                        로그인
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- @COMPONENT: HeroSection -->
+    <section class="relative bg-gradient-to-br from-korean-red via-red-600 to-korean-red-light py-20">
+        <!-- A vibrant Korean street food market scene with colorful dishes and traditional lanterns -->
+        <div class="absolute inset-0 bg-black opacity-20"></div>
+        <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-4xl md:text-6xl font-bold text-white mb-6">
+                드라마를 보며<br>
+                <span class="text-korean-gold">한국 문화</span>를 배워요
+            </h2>
+            <p class="text-xl text-white opacity-90 mb-8 max-w-2xl mx-auto">
+                좋아하는 드라마와 음식을 입력하면 레시피, 한국어 표현, 여행지를 추천해드려요
+            </p>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: HeroSection -->
+
+    <!-- @COMPONENT: MainSearchForm -->
+    <section class="py-12 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-8 -mt-20 relative z-10">
+                <h3 class="text-2xl font-bold text-gray-900 mb-6 text-center">드라마와 메뉴를 입력해주세요</h3>
+                
+                <form data-event="submit:handleSearch" class="space-y-6">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-tv text-korean-red mr-2"></i>드라마 제목
+                            </label>
+                            <input 
+                                type="text" 
+                                data-bind="searchForm.drama"
+                                placeholder="예: 사랑의 불시착, 오징어 게임..."
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-korean-red focus:border-transparent outline-none transition-all"
+                                data-mock="true"
+                            />
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-utensils text-korean-red mr-2"></i>메뉴/음식
+                            </label>
+                            <input 
+                                type="text" 
+                                data-bind="searchForm.menu"
+                                placeholder="예: 김치찌개, 불고기, 떡볶이..."
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-korean-red focus:border-transparent outline-none transition-all"
+                                data-mock="true"
+                            />
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-3 gap-4 pt-4">
+                        <button 
+                            type="button"
+                            data-event="click:showRecipe"
+                            class="flex items-center justify-center space-x-2 bg-korean-red text-white px-6 py-4 rounded-lg hover:bg-red-700 transition-all transform hover:scale-105 shadow-lg"
+                        >
+                            <i class="fas fa-book-open"></i>
+                            <span class="font-medium">레시피 보기</span>
+                        </button>
+                        
+                        <button 
+                            type="button"
+                            data-event="click:showExpressions"
+                            class="flex items-center justify-center space-x-2 bg-korean-gold text-white px-6 py-4 rounded-lg hover:bg-yellow-600 transition-all transform hover:scale-105 shadow-lg"
+                        >
+                            <i class="fas fa-language"></i>
+                            <span class="font-medium">한글표현</span>
+                        </button>
+                        
+                        <button 
+                            type="button"
+                            data-event="click:showTravel"
+                            class="flex items-center justify-center space-x-2 bg-korean-green text-white px-6 py-4 rounded-lg hover:bg-green-600 transition-all transform hover:scale-105 shadow-lg"
+                        >
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span class="font-medium">여행지</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: MainSearchForm -->
+
+    <!-- @COMPONENT: CommunitySection -->
+    <section class="py-16 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold text-gray-900 mb-4">커뮤니티</h3>
+                <p class="text-lg text-gray-600">다른 사용자들과 레시피, 표현, 여행 경험을 공유해보세요</p>
+            </div>
+
+            <!-- @STATE: isLoggedIn:boolean = false -->
+            <div data-bind="!isLoggedIn" class="text-center mb-8">
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 max-w-md mx-auto">
+                    <i class="fas fa-info-circle text-blue-500 text-2xl mb-3"></i>
+                    <p class="text-blue-700 mb-4">커뮤니티 기능을 사용하려면 로그인이 필요합니다</p>
+                    <button data-event="click:handleLogin" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        로그인하기
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Recipe Board Preview -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="bg-gradient-to-r from-red-500 to-red-600 p-6">
+                        <h4 class="text-xl font-bold text-white flex items-center">
+                            <i class="fas fa-utensils mr-3"></i>레시피 게시판
+                        </h4>
+                        <p class="text-red-100 mt-2">맛있는 한국 요리 레시피를 공유해요</p>
+                    </div>
+                    <div class="p-6">
+                        <!-- @MAP: recentRecipes.slice(0,3).map(recipe => ( -->
+                        <div class="space-y-4" data-mock="true">
+                            <div class="border-l-4 border-red-500 pl-4">
+                                <h5 class="font-semibold text-gray-900">김치찌개 황금 레시피</h5>
+                                <p class="text-sm text-gray-600">by 김요리사 • 2시간 전</p>
+                                <div class="flex items-center mt-2 space-x-4 text-sm text-gray-500">
+                                    <span><i class="fas fa-heart text-red-500"></i> 24</span>
+                                    <span><i class="fas fa-comment"></i> 8</span>
+                                </div>
+                            </div>
+                            <div class="border-l-4 border-red-500 pl-4">
+                                <h5 class="font-semibold text-gray-900">집에서 만드는 불고기</h5>
+                                <p class="text-sm text-gray-600">by 한식마스터 • 5시간 전</p>
+                                <div class="flex items-center mt-2 space-x-4 text-sm text-gray-500">
+                                    <span><i class="fas fa-heart text-red-500"></i> 31</span>
+                                    <span><i class="fas fa-comment"></i> 12</span>
+                                </div>
+                            </div>
+                            <div class="border-l-4 border-red-500 pl-4">
+                                <h5 class="font-semibold text-gray-900">초간단 떡볶이 만들기</h5>
+                                <p class="text-sm text-gray-600">by 요리초보 • 1일 전</p>
+                                <div class="flex items-center mt-2 space-x-4 text-sm text-gray-500">
+                                    <span><i class="fas fa-heart text-red-500"></i> 18</span>
+                                    <span><i class="fas fa-comment"></i> 6</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                        <button data-event="click:viewRecipeBoard" class="w-full mt-6 bg-red-50 text-red-700 py-2 rounded-lg hover:bg-red-100 transition-colors font-medium">
+                            레시피 게시판 보기
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Korean Expressions Board Preview -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="bg-gradient-to-r from-yellow-500 to-yellow-600 p-6">
+                        <h4 class="text-xl font-bold text-white flex items-center">
+                            <i class="fas fa-language mr-3"></i>한글표현 게시판
+                        </h4>
+                        <p class="text-yellow-100 mt-2">드라마에서 나온 한국어 표현을 배워요</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-4" data-mock="true">
+                            <div class="border-l-4 border-yellow-500 pl-4">
+                                <h5 class="font-semibold text-gray-900">"대박!" 사용법</h5>
+                                <p class="text-sm text-gray-600">by 한국어선생님 • 3시간 전</p>
+                                <div class="flex items-center mt-2 space-x-4 text-sm text-gray-500">
+                                    <span><i class="fas fa-heart text-red-500"></i> 15</span>
+                                    <span><i class="fas fa-comment"></i> 9</span>
+                                </div>
+                            </div>
+                            <div class="border-l-4 border-yellow-500 pl-4">
+                                <h5 class="font-semibold text-gray-900">존댓말 vs 반말 구분법</h5>
+                                <p class="text-sm text-gray-600">by 언어학습자 • 6시간 전</p>
+                                <div class="flex items-center mt-2 space-x-4 text-sm text-gray-500">
+                                    <span><i class="fas fa-heart text-red-500"></i> 28</span>
+                                    <span><i class="fas fa-comment"></i> 15</span>
+                                </div>
+                            </div>
+                            <div class="border-l-4 border-yellow-500 pl-4">
+                                <h5 class="font-semibold text-gray-900">감정 표현하는 한국어</h5>
+                                <p class="text-sm text-gray-600">by K드라마팬 • 1일 전</p>
+                                <div class="flex items-center mt-2 space-x-4 text-sm text-gray-500">
+                                    <span><i class="fas fa-heart text-red-500"></i> 22</span>
+                                    <span><i class="fas fa-comment"></i> 7</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button data-event="click:viewExpressionsBoard" class="w-full mt-6 bg-yellow-50 text-yellow-700 py-2 rounded-lg hover:bg-yellow-100 transition-colors font-medium">
+                            한글표현 게시판 보기
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Travel Board Preview -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="bg-gradient-to-r from-green-500 to-green-600 p-6">
+                        <h4 class="text-xl font-bold text-white flex items-center">
+                            <i class="fas fa-map-marker-alt mr-3"></i>여행지 게시판
+                        </h4>
+                        <p class="text-green-100 mt-2">드라마 촬영지와 한국 여행 정보를 공유해요</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-4" data-mock="true">
+                            <div class="border-l-4 border-green-500 pl-4">
+                                <h5 class="font-semibold text-gray-900">제주도 드라마 촬영지 투어</h5>
+                                <p class="text-sm text-gray-600">by 여행러버 • 4시간 전</p>
+                                <div class="flex items-center mt-2 space-x-4 text-sm text-gray-500">
+                                    <span><i class="fas fa-heart text-red-500"></i> 35</span>
+                                    <span><i class="fas fa-comment"></i> 18</span>
+                                </div>
+                            </div>
+                            <div class="border-l-4 border-green-500 pl-4">
+                                <h5 class="font-semibold text-gray-900">부산 감천문화마을 후기</h5>
+                                <p class="text-sm text-gray-600">by 사진작가 • 7시간 전</p>
+                                <div class="flex items-center mt-2 space-x-4 text-sm text-gray-500">
+                                    <span><i class="fas fa-heart text-red-500"></i> 19</span>
+                                    <span><i class="fas fa-comment"></i> 11</span>
+                                </div>
+                            </div>
+                            <div class="border-l-4 border-green-500 pl-4">
+                                <h5 class="font-semibold text-gray-900">서울 한옥마을 가이드</h5>
+                                <p class="text-sm text-gray-600">by 서울토박이 • 2일 전</p>
+                                <div class="flex items-center mt-2 space-x-4 text-sm text-gray-500">
+                                    <span><i class="fas fa-heart text-red-500"></i> 27</span>
+                                    <span><i class="fas fa-comment"></i> 13</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button data-event="click:viewTravelBoard" class="w-full mt-6 bg-green-50 text-green-700 py-2 rounded-lg hover:bg-green-100 transition-colors font-medium">
+                            여행지 게시판 보기
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: CommunitySection -->
+
+    <!-- @COMPONENT: FeaturesSection -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold text-gray-900 mb-4">왜 K-Drama Hub일까요?</h3>
+                <p class="text-lg text-gray-600">드라마를 보며 한국 문화를 자연스럽게 배워보세요</p>
+            </div>
+
+            <div class="grid md:grid-cols-4 gap-8">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-utensils text-2xl text-korean-red"></i>
+                    </div>
+                    <h4 class="text-lg font-semibold text-gray-900 mb-2">정통 레시피</h4>
+                    <p class="text-gray-600">드라마에 나온 음식의 정확한 레시피를 제공합니다</p>
+                </div>
+
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-language text-2xl text-korean-gold"></i>
+                    </div>
+                    <h4 class="text-lg font-semibold text-gray-900 mb-2">살아있는 한국어</h4>
+                    <p class="text-gray-600">실제 사용되는 한국어 표현과 문화적 맥락을 학습합니다</p>
+                </div>
+
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-map-marked-alt text-2xl text-korean-green"></i>
+                    </div>
+                    <h4 class="text-lg font-semibold text-gray-900 mb-2">촬영지 여행</h4>
+                    <p class="text-gray-600">드라마 촬영지와 주변 관광지 정보를 제공합니다</p>
+                </div>
+
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-users text-2xl text-purple-600"></i>
+                    </div>
+                    <h4 class="text-lg font-semibold text-gray-900 mb-2">커뮤니티</h4>
+                    <p class="text-gray-600">같은 관심사를 가진 사람들과 경험을 나눠보세요</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: FeaturesSection -->
+
+    <!-- @COMPONENT: Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-8 h-8 bg-gradient-to-br from-korean-red to-korean-red-light rounded-lg flex items-center justify-center">
+                            <i class="fas fa-utensils text-white text-sm"></i>
+                        </div>
+                        <h5 class="text-lg font-bold">K-Drama Hub</h5>
+                    </div>
+                    <p class="text-gray-400 text-sm">드라마를 통해 한국 문화를 배우는 특별한 경험을 제공합니다.</p>
+                </div>
+
+                <div>
+                    <h6 class="font-semibold mb-4">서비스</h6>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">레시피 검색</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">한글표현 학습</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">여행지 추천</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">커뮤니티</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h6 class="font-semibold mb-4">지원</h6>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">도움말</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">문의하기</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">개인정보처리방침</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">이용약관</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h6 class="font-semibold mb-4">소셜</h6>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-facebook text-lg"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-instagram text-lg"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-youtube text-lg"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-sm text-gray-400">
+                <p>&copy; 2024 K-Drama Hub. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <!-- @COMPONENT: LoginModal -->
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden" data-bind="showLoginModal">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 transform transition-all">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-gradient-to-br from-korean-red to-korean-red-light rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-user text-white text-2xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900">로그인</h3>
+                <p class="text-gray-600 mt-2">K-Drama Hub에 오신 것을 환영합니다</p>
+            </div>
+
+            <!-- @FUNCTIONALITY: This should integrate with authentication system -->
+            <button 
+                data-event="click:handleAuthLogin"
+                data-implementation="Should integrate with Replit Auth or chosen auth provider"
+                class="w-full bg-korean-red text-white py-3 rounded-lg hover:bg-red-700 transition-colors font-medium flex items-center justify-center space-x-2"
+            >
+                <i class="fas fa-sign-in-alt"></i>
+                <span>로그인하기</span>
+            </button>
+
+            <button 
+                data-event="click:closeLoginModal"
+                class="w-full mt-4 text-gray-600 hover:text-gray-800 transition-colors"
+            >
+                취소
+            </button>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: LoginModal -->
+
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        (function() {
+            // Modal functionality
+            const loginModal = document.getElementById('loginModal');
+            const loginButtons = document.querySelectorAll('[data-event*="handleLogin"]');
+            const closeModalButton = document.querySelector('[data-event*="closeLoginModal"]');
+
+            loginButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    loginModal.classList.remove('hidden');
+                });
+            });
+
+            closeModalButton?.addEventListener('click', () => {
+                loginModal.classList.add('hidden');
+            });
+
+            // Close modal on backdrop click
+            loginModal.addEventListener('click', (e) => {
+                if (e.target === loginModal) {
+                    loginModal.classList.add('hidden');
+                }
+            });
+
+            // Search form interaction
+            const searchForm = document.querySelector('[data-event*="handleSearch"]');
+            searchForm?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                // TODO: Implement search functionality
+                console.log('Search submitted');
+            });
+
+            // Action buttons
+            const actionButtons = document.querySelectorAll('[data-event*="show"]');
+            actionButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const action = button.getAttribute('data-event').split(':')[1];
+                    // TODO: Implement navigation to different sections
+                    console.log(`Navigate to: ${action}`);
+                });
+            });
+
+            // Board navigation
+            const boardButtons = document.querySelectorAll('[data-event*="viewBoard"], [data-event*="view"]');
+            boardButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const target = button.getAttribute('data-event').split(':')[1];
+                    // TODO: Implement board navigation
+                    console.log(`Navigate to board: ${target}`);
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

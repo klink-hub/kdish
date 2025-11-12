@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>한드라마 맛집 - Korean Drama Food & Culture Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        korean: {
+                            red: '#D73B2A',
+                            brown: '#8B4513',
+                            gold: '#FFD700',
+                            cream: '#FFF8DC'
+                        }
+                    },
+                    fontFamily: {
+                        korean: ['Noto Sans KR', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="bg-gray-50 font-korean">
+    <!-- @COMPONENT: Header -->
+    <header class="bg-white shadow-sm border-b-2 border-korean-red">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-korean-red rounded-full flex items-center justify-center">
+                        <i class="fas fa-heart text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-korean-red">한드라마 맛집</h1>
+                        <p class="text-sm text-gray-600 font-inter">Korean Drama Food Explorer</p>
+                    </div>
+                </div>
+                <button class="bg-korean-gold px-4 py-2 rounded-full text-korean-brown font-medium hover:bg-yellow-400 transition-colors">
+                    <i class="fas fa-language mr-2"></i>
+                    한국어/EN
+                </button>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- @COMPONENT: MainContent -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- @COMPONENT: SearchForm -->
+        <section class="bg-white rounded-2xl shadow-lg p-6 mb-8 border-t-4 border-korean-red">
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">드라마와 음식으로 한국 문화 탐험하기</h2>
+                <p class="text-gray-600 font-inter">Explore Korean culture through dramas and cuisine</p>
+            </div>
+            
+            <form class="space-y-6" data-event="submit:handleSearch">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            <i class="fas fa-tv text-korean-red mr-2"></i>
+                            드라마 선택 / Choose Drama
+                        </label>
+                        <select class="w-full p-3 border-2 border-gray-200 rounded-xl focus:border-korean-red focus:outline-none transition-colors" data-mock="true">
+                            <option>사랑의 불시착 (Crash Landing on You)</option>
+                            <option>오징어 게임 (Squid Game)</option>
+                            <option>기생충 (Parasite)</option>
+                            <option>이태원 클라쓰 (Itaewon Class)</option>
+                            <option>더 글로리 (The Glory)</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            <i class="fas fa-utensils text-korean-red mr-2"></i>
+                            음식 선택 / Choose Food
+                        </label>
+                        <select class="w-full p-3 border-2 border-gray-200 rounded-xl focus:border-korean-red focus:outline-none transition-colors" data-mock="true">
+                            <option>김치찌개 (Kimchi Jjigae)</option>
+                            <option>비빔밥 (Bibimbap)</option>
+                            <option>불고기 (Bulgogi)</option>
+                            <option>떡볶이 (Tteokbokki)</option>
+                            <option>삼겹살 (Samgyeopsal)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="text-center">
+                    <button type="submit" class="bg-korean-red text-white px-8 py-3 rounded-full font-semibold hover:bg-red-700 transition-colors shadow-lg">
+                        <i class="fas fa-search mr-2"></i>
+                        문화 탐험 시작하기 / Start Exploring
+                    </button>
+                </div>
+            </form>
+        </section>
+        <!-- @END_COMPONENT: SearchForm -->
+
+        <!-- @COMPONENT: ResultsSection -->
+        <div class="grid lg:grid-cols-3 gap-8">
+            <!-- @COMPONENT: RecipeCard -->
+            <section class="lg:col-span-2 bg-white rounded-2xl shadow-lg overflow-hidden">
+                <div class="bg-gradient-to-r from-korean-red to-red-600 text-white p-6">
+                    <h3 class="text-2xl font-bold mb-2">
+                        <i class="fas fa-bowl-food mr-3"></i>
+                        레시피 / Recipe
+                    </h3>
+                    <p class="font-inter opacity-90">김치찌개 - Kimchi Jjigae (Kimchi Stew)</p>
+                </div>
+                
+                <div class="p-6">
+                    <!-- A steaming bowl of kimchi jjigae with tofu and pork in a traditional Korean stone pot -->
+                    <img src="https://pixabay.com/get/gd58e246f797625bc88b1ec636723b5ff57735c9e6f2d22ec39d1c195a53c36fa4a906757501bf69acf9eaca6eda8aa9c67cd1db5f58779a0088204191d7b6595_1280.jpg" 
+                         alt="Kimchi jjigae in traditional stone pot" 
+                         class="w-full h-48 object-cover rounded-xl mb-6 shadow-md" data-mock-image="true">
+                    
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-bold text-lg text-korean-brown mb-3">
+                                <i class="fas fa-list-ul mr-2"></i>
+                                재료 / Ingredients
+                            </h4>
+                            <ul class="space-y-2 text-sm" data-mock="true">
+                                <li class="flex items-center"><span class="w-2 h-2 bg-korean-red rounded-full mr-3"></span>신 김치 300g / Sour kimchi 300g</li>
+                                <li class="flex items-center"><span class="w-2 h-2 bg-korean-red rounded-full mr-3"></span>돼지고기 200g / Pork 200g</li>
+                                <li class="flex items-center"><span class="w-2 h-2 bg-korean-red rounded-full mr-3"></span>두부 1모 / Tofu 1 block</li>
+                                <li class="flex items-center"><span class="w-2 h-2 bg-korean-red rounded-full mr-3"></span>대파 2대 / Green onions 2 stalks</li>
+                                <li class="flex items-center"><span class="w-2 h-2 bg-korean-red rounded-full mr-3"></span>고춧가루 1큰술 / Gochugaru 1 tbsp</li>
+                            </ul>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-bold text-lg text-korean-brown mb-3">
+                                <i class="fas fa-clock mr-2"></i>
+                                조리법 / Cooking Steps
+                            </h4>
+                            <ol class="space-y-2 text-sm" data-mock="true">
+                                <li class="flex items-start"><span class="bg-korean-gold text-korean-brown rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3 mt-0.5">1</span>김치와 돼지고기를 볶기 / Stir-fry kimchi and pork</li>
+                                <li class="flex items-start"><span class="bg-korean-gold text-korean-brown rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3 mt-0.5">2</span>물을 넣고 끓이기 / Add water and bring to boil</li>
+                                <li class="flex items-start"><span class="bg-korean-gold text-korean-brown rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3 mt-0.5">3</span>두부와 대파 넣기 / Add tofu and green onions</li>
+                                <li class="flex items-start"><span class="bg-korean-gold text-korean-brown rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3 mt-0.5">4</span>5분간 더 끓이기 / Simmer for 5 minutes</li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 p-4 bg-korean-cream rounded-xl">
+                        <p class="text-sm text-korean-brown font-medium">
+                            <i class="fas fa-lightbulb text-korean-gold mr-2"></i>
+                            요리 팁: 신 김치를 사용하면 더 깊은 맛이 납니다! / Cooking tip: Using sour kimchi gives deeper flavor!
+                        </p>
+                    </div>
+                </div>
+            </section>
+            <!-- @END_COMPONENT: RecipeCard -->
+
+            <!-- @COMPONENT: CulturalExpressions -->
+            <section class="bg-white rounded-2xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-korean-red mb-4">
+                    <i class="fas fa-comments mr-3"></i>
+                    한국 표현 / Korean Expressions
+                </h3>
+                
+                <div class="space-y-4" data-mock="true">
+                    <div class="bg-gray-50 rounded-xl p-4">
+                        <div class="text-lg font-semibold text-korean-brown mb-1">맛있겠다!</div>
+                        <div class="text-sm text-gray-600 mb-2 font-inter">Masitgetda!</div>
+                        <div class="text-sm text-gray-700">"That looks delicious!" - Said when seeing appetizing food</div>
+                    </div>
+                    
+                    <div class="bg-gray-50 rounded-xl p-4">
+                        <div class="text-lg font-semibold text-korean-brown mb-1">잘 먹겠습니다</div>
+                        <div class="text-sm text-gray-600 mb-2 font-inter">Jal meokgesseumnida</div>
+                        <div class="text-sm text-gray-700">"I will eat well" - Said before eating to show gratitude</div>
+                    </div>
+                    
+                    <div class="bg-gray-50 rounded-xl p-4">
+                        <div class="text-lg font-semibold text-korean-brown mb-1">배고파 죽겠어</div>
+                        <div class="text-sm text-gray-600 mb-2 font-inter">Baegopa jukgesseo</div>
+                        <div class="text-sm text-gray-700">"I'm so hungry I could die" - Casual way to express extreme hunger</div>
+                    </div>
+                </div>
+                
+                <div class="mt-6 p-4 bg-gradient-to-r from-korean-gold to-yellow-300 rounded-xl">
+                    <p class="text-sm text-korean-brown font-medium">
+                        <i class="fas fa-star mr-2"></i>
+                        이 표현들은 '사랑의 불시착'에서 자주 들을 수 있어요! / You can often hear these expressions in "Crash Landing on You"!
+                    </p>
+                </div>
+            </section>
+            <!-- @END_COMPONENT: CulturalExpressions -->
+        </div>
+
+        <!-- @COMPONENT: TravelRecommendations -->
+        <section class="mt-8 bg-white rounded-2xl shadow-lg p-6">
+            <div class="text-center mb-6">
+                <h3 class="text-2xl font-bold text-korean-red mb-2">
+                    <i class="fas fa-map-marker-alt mr-3"></i>
+                    추천 여행지 / Recommended Travel Destinations
+                </h3>
+                <p class="text-gray-600 font-inter">Experience Korean culture at these amazing locations</p>
+            </div>
+            
+            <!-- @MAP: travelDestinations.map(destination => ( -->
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-gray-50 rounded-xl overflow-hidden hover:shadow-md transition-shadow" data-mock="true">
+                    <!-- Traditional Korean market bustling with vendors selling kimchi and fermented foods -->
+                    <img src="https://pixabay.com/get/g72c611f016abdf8fc7eca59f730e198912cf70a9608581065c9c8def6b70721417e1e8e6e4e63262e5461dab9d85f60cec5ede1946fc6b948d36c028b6a4edb8_1280.jpg" 
+                         alt="Gwangjang Market traditional food stalls" 
+                         class="w-full h-32 object-cover" data-mock-image="true">
+                    <div class="p-4">
+                        <h4 class="font-bold text-korean-brown mb-2">광장시장 / Gwangjang Market</h4>
+                        <p class="text-sm text-gray-600 mb-3">서울의 전통 시장에서 진짜 김치찌개를 맛보세요! / Taste authentic kimchi jjigae at Seoul's traditional market!</p>
+                        <div class="flex items-center text-xs text-korean-red">
+                            <i class="fas fa-location-dot mr-1"></i>
+                            서울특별시 종로구 / Seoul, Jongno-gu
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-50 rounded-xl overflow-hidden hover:shadow-md transition-shadow" data-mock="true">
+                    <!-- Jeju Island coastal view with traditional Korean stone walls and orange groves -->
+                    <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200" 
+                         alt="Jeju Island coastal landscape with traditional stone walls" 
+                         class="w-full h-32 object-cover" data-mock-image="true">
+                    <div class="p-4">
+                        <h4 class="font-bold text-korean-brown mb-2">제주도 / Jeju Island</h4>
+                        <p class="text-sm text-gray-600 mb-3">드라마 촬영지와 특별한 해산물 요리를 경험하세요! / Experience drama filming locations and special seafood dishes!</p>
+                        <div class="flex items-center text-xs text-korean-red">
+                            <i class="fas fa-location-dot mr-1"></i>
+                            제주특별자치도 / Jeju Special Self-Governing Province
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-50 rounded-xl overflow-hidden hover:shadow-md transition-shadow" data-mock="true">
+                    <!-- Traditional Korean hanok village with wooden architecture and tiled roofs -->
+                    <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200" 
+                         alt="Bukchon Hanok Village with traditional Korean architecture" 
+                         class="w-full h-32 object-cover" data-mock-image="true">
+                    <div class="p-4">
+                        <h4 class="font-bold text-korean-brown mb-2">북촌한옥마을 / Bukchon Hanok Village</h4>
+                        <p class="text-sm text-gray-600 mb-3">전통 한옥에서 한국의 정취를 느끼며 궁중 요리를 맛보세요! / Feel Korean atmosphere in traditional hanok and taste royal cuisine!</p>
+                        <div class="flex items-center text-xs text-korean-red">
+                            <i class="fas fa-location-dot mr-1"></i>
+                            서울특별시 종로구 / Seoul, Jongno-gu
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_MAP )) -->
+        </section>
+        <!-- @END_COMPONENT: TravelRecommendations -->
+
+        <!-- @COMPONENT: CallToAction -->
+        <section class="mt-8 bg-gradient-to-r from-korean-red to-red-600 rounded-2xl p-8 text-center text-white">
+            <h3 class="text-2xl font-bold mb-4">더 많은 한국 문화를 탐험해보세요! / Explore More Korean Culture!</h3>
+            <p class="mb-6 font-inter opacity-90">Discover the connection between Korean dramas, food, and travel experiences</p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <button class="bg-white text-korean-red px-6 py-3 rounded-full font-semibold hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-bookmark mr-2"></i>
+                    즐겨찾기 / Bookmark
+                </button>
+                <button class="bg-korean-gold text-korean-brown px-6 py-3 rounded-full font-semibold hover:bg-yellow-400 transition-colors">
+                    <i class="fas fa-share mr-2"></i>
+                    공유하기 / Share
+                </button>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: CallToAction -->
+    </main>
+    <!-- @END_COMPONENT: MainContent -->
+
+    <!-- @COMPONENT: Footer -->
+    <footer class="bg-korean-brown text-white mt-12 py-8">
+        <div class="container mx-auto px-4 text-center">
+            <div class="flex items-center justify-center mb-4">
+                <div class="w-8 h-8 bg-korean-red rounded-full flex items-center justify-center mr-3">
+                    <i class="fas fa-heart text-white"></i>
+                </div>
+                <span class="text-xl font-bold">한드라마 맛집</span>
+            </div>
+            <p class="text-korean-cream mb-4 font-inter">Connecting Korean culture through food and entertainment</p>
+            <div class="flex justify-center space-x-6 text-korean-cream">
+                <a href="#" class="hover:text-korean-gold transition-colors"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="hover:text-korean-gold transition-colors"><i class="fab fa-youtube"></i></a>
+                <a href="#" class="hover:text-korean-gold transition-colors"><i class="fab fa-facebook"></i></a>
+            </div>
+            <p class="text-xs text-korean-cream mt-4 font-inter">© 2024 한드라마 맛집. Made with ❤️ for Korean culture enthusiasts.</p>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <!-- @STATE: isLoading:boolean = false -->
+    <!-- @STATE: selectedDrama:string = null -->
+    <!-- @STATE: selectedFood:string = null -->
+    <!-- @STATE: currentLanguage:string = 'ko' -->
+
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        (function() {
+            // Mock loading state functionality
+            const searchForm = document.querySelector('form');
+            const searchButton = searchForm.querySelector('button[type="submit"]');
+            
+            searchForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Show loading state
+                const originalText = searchButton.innerHTML;
+                searchButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>탐험 중... / Exploring...';
+                searchButton.disabled = true;
+                
+                // Simulate API call delay
+                setTimeout(() => {
+                    searchButton.innerHTML = originalText;
+                    searchButton.disabled = false;
+                    // TODO: Update results based on form data
+                }, 2000);
+            });
+
+            // Mock language toggle functionality
+            const languageToggle = document.querySelector('button');
+            let currentLang = 'ko';
+            
+            // TODO: Implement actual language switching functionality
+            // This would involve changing text content and possibly making API calls
+            
+        })();
+    </script>
+</body>
+</html>

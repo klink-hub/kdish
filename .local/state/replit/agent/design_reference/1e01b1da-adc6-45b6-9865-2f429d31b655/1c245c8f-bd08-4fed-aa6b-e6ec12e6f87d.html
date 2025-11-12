@@ -1,0 +1,329 @@
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K-Drama Recipe & Travel App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'korean': ['Noto Sans KR', 'sans-serif'],
+                        'inter': ['Inter', 'sans-serif']
+                    },
+                    colors: {
+                        'korean-red': '#FF6B6B',
+                        'korean-teal': '#4ECDC4',
+                        'korean-blue': '#45B7D1',
+                        'korean-mint': '#96CEB4',
+                        'korean-dark': '#2C3E50',
+                        'korean-light': '#F8F9FA'
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="font-korean bg-korean-light min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-utensils text-2xl text-korean-red"></i>
+                    <h1 class="text-xl font-bold text-korean-dark">K-Recipe Travel</h1>
+                </div>
+                <button class="bg-korean-blue hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 flex items-center space-x-2">
+                    <i class="fas fa-user"></i>
+                    <span>로그인</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Input Page -->
+        <div id="inputPage" class="space-y-8">
+            <!-- Hero Section -->
+            <div class="text-center space-y-4">
+                <!-- A vibrant Korean marketplace with traditional food stalls and colorful signs -->
+                <div class="relative rounded-2xl overflow-hidden shadow-lg mb-8">
+                    <img src="https://pixabay.com/get/g0a392e883b86b391dd7a0ccc80ae3a41710860b92cf1d3d759d665833459d78de23a7e6887f488f521ef559d934cc3dba65830882cdb2eb2b3b29bae9ebd49de_1280.jpg" alt="Korean marketplace with traditional food stalls" class="w-full h-64 object-cover" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                    <div class="absolute bottom-6 left-6 text-white">
+                        <h2 class="text-3xl font-bold mb-2">드라마 속 맛있는 이야기</h2>
+                        <p class="text-lg opacity-90">좋아하는 드라마와 메뉴로 특별한 여행을 시작하세요</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Form -->
+            <div class="bg-white rounded-2xl shadow-lg p-8 space-y-6">
+                <h3 class="text-2xl font-bold text-korean-dark text-center mb-6">정보를 입력해주세요</h3>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label for="drama" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-tv mr-2 text-korean-red"></i>드라마 제목
+                        </label>
+                        <input type="text" id="drama" data-mock="true" placeholder="예: 사랑의 불시착, 이태원 클라쓰" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-korean-red focus:border-transparent transition-all duration-200" />
+                    </div>
+                    
+                    <div>
+                        <label for="menu" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-utensils mr-2 text-korean-teal"></i>메뉴
+                        </label>
+                        <input type="text" id="menu" data-mock="true" placeholder="예: 짜파게티, 김치찌개, 호떡" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-korean-teal focus:border-transparent transition-all duration-200" />
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
+                    <button onclick="showRecipePage()" 
+                            class="bg-gradient-to-r from-korean-red to-red-500 hover:from-red-500 hover:to-red-600 text-white p-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg">
+                        <div class="text-center space-y-2">
+                            <i class="fas fa-book text-3xl"></i>
+                            <h4 class="font-bold text-lg">레시피</h4>
+                            <p class="text-sm opacity-90">드라마 속 요리법을 배워보세요</p>
+                        </div>
+                    </button>
+
+                    <button onclick="showExpressionsPage()" 
+                            class="bg-gradient-to-r from-korean-teal to-teal-500 hover:from-teal-500 hover:to-teal-600 text-white p-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg">
+                        <div class="text-center space-y-2">
+                            <i class="fas fa-comment text-3xl"></i>
+                            <h4 class="font-bold text-lg">한글 표현</h4>
+                            <p class="text-sm opacity-90">관련 한국어 표현을 익혀보세요</p>
+                        </div>
+                    </button>
+
+                    <button onclick="showTravelPage()" 
+                            class="bg-gradient-to-r from-korean-blue to-blue-500 hover:from-blue-500 hover:to-blue-600 text-white p-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg">
+                        <div class="text-center space-y-2">
+                            <i class="fas fa-map-marker-alt text-3xl"></i>
+                            <h4 class="font-bold text-lg">여행지</h4>
+                            <p class="text-sm opacity-90">촬영지와 관련 명소를 탐험하세요</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recipe Page -->
+        <div id="recipePage" class="hidden space-y-6">
+            <div class="flex items-center justify-between">
+                <button onclick="showInputPage()" class="flex items-center space-x-2 text-korean-blue hover:text-blue-600 transition-colors">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>뒤로가기</span>
+                </button>
+                <h2 class="text-2xl font-bold text-korean-dark">레시피</h2>
+                <div></div>
+            </div>
+
+            <!-- Mock Recipe Content -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                <!-- A steaming bowl of Korean noodles with vegetables and egg -->
+                <img src="https://images.unsplash.com/photo-1585032226651-759b368d7246?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=400" alt="Korean noodle dish with vegetables" class="w-full h-64 object-cover" />
+                
+                <div class="p-6 space-y-4">
+                    <h3 class="text-xl font-bold text-korean-dark" data-bind="recipe.title">짜파게티 레시피</h3>
+                    <div class="flex items-center space-x-4 text-sm text-gray-600">
+                        <span><i class="fas fa-clock mr-1"></i>조리시간: 15분</span>
+                        <span><i class="fas fa-users mr-1"></i>2인분</span>
+                        <span><i class="fas fa-star mr-1 text-yellow-500"></i>4.8</span>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-semibold text-korean-dark mb-3">재료</h4>
+                            <ul class="space-y-2 text-sm" data-mock="true">
+                                <li class="flex items-center"><i class="fas fa-check text-korean-red mr-2"></i>짜파게티 면 2개</li>
+                                <li class="flex items-center"><i class="fas fa-check text-korean-red mr-2"></i>양파 1/2개</li>
+                                <li class="flex items-center"><i class="fas fa-check text-korean-red mr-2"></i>계란 2개</li>
+                                <li class="flex items-center"><i class="fas fa-check text-korean-red mr-2"></i>대파 1대</li>
+                            </ul>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-semibold text-korean-dark mb-3">조리법</h4>
+                            <ol class="space-y-2 text-sm" data-mock="true">
+                                <li class="flex"><span class="bg-korean-red text-white rounded-full w-5 h-5 flex items-center justify-center text-xs mr-2 mt-0.5">1</span>물 550ml를 끓입니다</li>
+                                <li class="flex"><span class="bg-korean-red text-white rounded-full w-5 h-5 flex items-center justify-center text-xs mr-2 mt-0.5">2</span>면과 스프를 넣고 끓입니다</li>
+                                <li class="flex"><span class="bg-korean-red text-white rounded-full w-5 h-5 flex items-center justify-center text-xs mr-2 mt-0.5">3</span>야채를 넣고 볶습니다</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Expressions Page -->
+        <div id="expressionsPage" class="hidden space-y-6">
+            <div class="flex items-center justify-between">
+                <button onclick="showInputPage()" class="flex items-center space-x-2 text-korean-blue hover:text-blue-600 transition-colors">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>뒤로가기</span>
+                </button>
+                <h2 class="text-2xl font-bold text-korean-dark">한글 표현</h2>
+                <div></div>
+            </div>
+
+            <!-- Mock Expression Content -->
+            <div class="grid gap-4">
+                <div class="bg-white rounded-xl shadow-lg p-6" data-mock="true">
+                    <div class="flex items-start space-x-4">
+                        <div class="bg-korean-teal text-white rounded-full w-10 h-10 flex items-center justify-center">
+                            <i class="fas fa-quote-left"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-korean-dark mb-2">"맛있게 드세요!"</h4>
+                            <p class="text-gray-600 mb-2">식사 시작 전에 사용하는 정중한 표현</p>
+                            <div class="bg-korean-light rounded-lg p-3">
+                                <p class="text-sm"><strong>예문:</strong> "짜파게티 맛있게 드세요!"</p>
+                                <p class="text-sm text-gray-500 mt-1"><strong>English:</strong> "Please enjoy your meal!"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg p-6" data-mock="true">
+                    <div class="flex items-start space-x-4">
+                        <div class="bg-korean-red text-white rounded-full w-10 h-10 flex items-center justify-center">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-korean-dark mb-2">"정말 맛있어요!"</h4>
+                            <p class="text-gray-600 mb-2">음식의 맛을 칭찬할 때 사용</p>
+                            <div class="bg-korean-light rounded-lg p-3">
+                                <p class="text-sm"><strong>예문:</strong> "이 짜파게티 정말 맛있어요!"</p>
+                                <p class="text-sm text-gray-500 mt-1"><strong>English:</strong> "This is really delicious!"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Travel Page -->
+        <div id="travelPage" class="hidden space-y-6">
+            <div class="flex items-center justify-between">
+                <button onclick="showInputPage()" class="flex items-center space-x-2 text-korean-blue hover:text-blue-600 transition-colors">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>뒤로가기</span>
+                </button>
+                <h2 class="text-2xl font-bold text-korean-dark">여행지 추천</h2>
+                <div></div>
+            </div>
+
+            <!-- Mock Travel Content -->
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden" data-mock="true">
+                    <!-- A traditional Korean palace with colorful architecture and gardens -->
+                    <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=600&h=300" alt="Korean traditional palace with gardens" class="w-full h-48 object-cover" />
+                    <div class="p-6">
+                        <h4 class="font-bold text-korean-dark mb-2">경복궁</h4>
+                        <p class="text-gray-600 text-sm mb-3">조선왕조의 정궁으로 많은 드라마 촬영지</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-korean-blue font-medium">서울특별시</span>
+                            <button class="text-korean-red hover:text-red-600 transition-colors">
+                                <i class="fas fa-heart mr-1"></i>저장
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden" data-mock="true">
+                    <!-- A vibrant Seoul street market with neon signs and food stalls at night -->
+                    <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=600&h=300" alt="Seoul night market with neon signs" class="w-full h-48 object-cover" />
+                    <div class="p-6">
+                        <h4 class="font-bold text-korean-dark mb-2">명동거리</h4>
+                        <p class="text-gray-600 text-sm mb-3">쇼핑과 먹거리가 가득한 서울의 중심가</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-korean-blue font-medium">서울특별시</span>
+                            <button class="text-korean-red hover:text-red-600 transition-colors">
+                                <i class="fas fa-heart mr-1"></i>저장
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="hidden">
+            <div class="bg-white rounded-2xl shadow-lg p-12 text-center">
+                <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-korean-red mx-auto mb-4"></div>
+                <p class="text-gray-600">데이터를 불러오는 중...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center text-gray-500 text-sm">
+                <p>&copy; 2024 K-Recipe Travel. 모든 권리 보유.</p>
+                <p class="mt-2">한국 드라마와 함께하는 특별한 여행</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // TODO: Implement React Router for actual page navigation
+        // TODO: Implement form validation and API calls
+        // TODO: Implement user authentication for login button
+        // TODO: Implement state management for form data persistence
+        
+        (function() {
+            function showPage(pageId) {
+                // Hide all pages
+                const pages = ['inputPage', 'recipePage', 'expressionsPage', 'travelPage', 'loadingState'];
+                pages.forEach(id => {
+                    document.getElementById(id).classList.add('hidden');
+                });
+                
+                // Show selected page
+                document.getElementById(pageId).classList.remove('hidden');
+                
+                // Scroll to top
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function validateInputs() {
+                const drama = document.getElementById('drama').value.trim();
+                const menu = document.getElementById('menu').value.trim();
+                
+                if (!drama || !menu) {
+                    alert('드라마 제목과 메뉴를 모두 입력해주세요.');
+                    return false;
+                }
+                return true;
+            }
+
+            function showLoadingThenPage(targetPage) {
+                if (!validateInputs()) return;
+                
+                showPage('loadingState');
+                setTimeout(() => {
+                    showPage(targetPage);
+                }, 1500);
+            }
+
+            // Global functions for button clicks
+            window.showInputPage = () => showPage('inputPage');
+            window.showRecipePage = () => showLoadingThenPage('recipePage');
+            window.showExpressionsPage = () => showLoadingThenPage('expressionsPage');
+            window.showTravelPage = () => showLoadingThenPage('travelPage');
+
+            // Initialize
+            showPage('inputPage');
+        })();
+    </script>
+</body>
+</html>

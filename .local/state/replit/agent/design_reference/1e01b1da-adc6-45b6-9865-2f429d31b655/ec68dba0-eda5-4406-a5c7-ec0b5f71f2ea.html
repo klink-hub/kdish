@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>한국 드라마 & 요리 문화 탐험</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'korean-red': '#DC143C',
+                    'korean-brown': '#8B4513',
+                    'korean-gold': '#FFD700',
+                    'korean-slate': '#2F4F4F'
+                },
+                fontFamily: {
+                    'korean': ['Noto Sans KR', 'sans-serif'],
+                }
+            }
+        }
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="font-korean bg-gray-50">
+    <!-- @COMPONENT: Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-200">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-utensils text-korean-red text-2xl"></i>
+                    <h1 class="text-xl font-bold text-korean-slate">K-Drama Kitchen</h1>
+                </div>
+                
+                <nav class="hidden md:flex items-center space-x-6">
+                    <a href="#home" class="text-gray-700 hover:text-korean-red transition-colors">홈</a>
+                    <a href="#recipes" class="text-gray-700 hover:text-korean-red transition-colors">레시피</a>
+                    <a href="#expressions" class="text-gray-700 hover:text-korean-red transition-colors">한글표현</a>
+                    <a href="#travel" class="text-gray-700 hover:text-korean-red transition-colors">여행지</a>
+                </nav>
+
+                <button data-event="click:handleLogin" class="bg-korean-red text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">
+                    <i class="fas fa-user mr-2"></i>로그인
+                </button>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- @COMPONENT: HeroSection -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center">
+        <!-- Korean traditional palace background -->
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1920&h=1080" alt="Korean traditional palace" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/60"></div>
+        </div>
+
+        <div class="relative z-10 text-center text-white max-w-4xl mx-auto px-4">
+            <h1 class="text-4xl md:text-6xl font-bold mb-6 leading-tight">
+                한국 드라마와 함께하는<br>
+                <span class="text-korean-gold">미식 여행</span>
+            </h1>
+            <p class="text-xl md:text-2xl mb-12 opacity-90">
+                좋아하는 드라마 속 음식을 직접 만들어보고, 한국어 표현을 배우며, 촬영지를 여행해보세요
+            </p>
+
+            <!-- @COMPONENT: SearchForm -->
+            <div class="bg-white/95 backdrop-blur-sm rounded-2xl p-8 shadow-2xl max-w-2xl mx-auto">
+                <div class="grid md:grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <label class="block text-korean-slate font-medium mb-2">드라마 제목</label>
+                        <input type="text" placeholder="예: 사랑의 불시착" class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-korean-red focus:border-transparent" data-bind="drama.title" />
+                    </div>
+                    <div>
+                        <label class="block text-korean-slate font-medium mb-2">메뉴</label>
+                        <input type="text" placeholder="예: 김치찌개" class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-korean-red focus:border-transparent" data-bind="menu.name" />
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-4">
+                    <button data-event="click:getRecipe" class="bg-korean-red text-white p-4 rounded-lg hover:bg-red-700 transition-all transform hover:scale-105 shadow-lg">
+                        <i class="fas fa-book-open mb-2 text-2xl block"></i>
+                        <span class="font-medium">레시피 보기</span>
+                    </button>
+                    <button data-event="click:getExpressions" class="bg-korean-brown text-white p-4 rounded-lg hover:bg-amber-800 transition-all transform hover:scale-105 shadow-lg">
+                        <i class="fas fa-language mb-2 text-2xl block"></i>
+                        <span class="font-medium">한글 표현</span>
+                    </button>
+                    <button data-event="click:getTravelSpots" class="bg-korean-slate text-white p-4 rounded-lg hover:bg-slate-600 transition-all transform hover:scale-105 shadow-lg">
+                        <i class="fas fa-map-marker-alt mb-2 text-2xl block"></i>
+                        <span class="font-medium">여행지 추천</span>
+                    </button>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: SearchForm -->
+        </div>
+    </section>
+    <!-- @END_COMPONENT: HeroSection -->
+
+    <!-- @COMPONENT: CommunityBoards -->
+    <section class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-korean-slate mb-4">커뮤니티</h2>
+                <p class="text-xl text-gray-600">다른 사용자들과 경험을 공유해보세요</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Recipe Board -->
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div class="relative h-48">
+                        <!-- Korean food culture image -->
+                        <img src="https://images.unsplash.com/photo-1498654896293-37aacf113fd9?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=400" alt="Korean food culture" class="w-full h-full object-cover" />
+                        <div class="absolute inset-0 bg-korean-red/80"></div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="text-center text-white">
+                                <i class="fas fa-utensils text-4xl mb-2"></i>
+                                <h3 class="text-2xl font-bold">레시피 게시판</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-gray-600 mb-4">드라마 속 음식 레시피를 공유하고 함께 만들어보세요</p>
+                        <!-- @MAP: recentRecipes.map(recipe => ( -->
+                        <div class="space-y-3 mb-6">
+                            <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg" data-mock="true">
+                                <div class="w-10 h-10 bg-korean-red rounded-full flex items-center justify-center text-white font-bold">김</div>
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-sm">불고기 만드는 법</h4>
+                                    <p class="text-xs text-gray-500">김민수 • 2시간 전</p>
+                                </div>
+                                <i class="fas fa-heart text-korean-red"></i>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg" data-mock="true">
+                                <div class="w-10 h-10 bg-korean-brown rounded-full flex items-center justify-center text-white font-bold">박</div>
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-sm">비빔밥 레시피</h4>
+                                    <p class="text-xs text-gray-500">박지은 • 5시간 전</p>
+                                </div>
+                                <i class="fas fa-comment text-gray-400"></i>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                        <button data-event="click:enterRecipeBoard" class="w-full bg-korean-red text-white py-3 rounded-lg hover:bg-red-700 transition-colors">
+                            게시판 입장
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Korean Expressions Board -->
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div class="relative h-48">
+                        <!-- Korean hanbok traditional dress image -->
+                        <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=400" alt="Korean hanbok traditional dress" class="w-full h-full object-cover" />
+                        <div class="absolute inset-0 bg-korean-brown/80"></div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="text-center text-white">
+                                <i class="fas fa-language text-4xl mb-2"></i>
+                                <h3 class="text-2xl font-bold">한글표현 게시판</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-gray-600 mb-4">드라마 속 재미있는 한국어 표현들을 배워보세요</p>
+                        <!-- @MAP: recentExpressions.map(expression => ( -->
+                        <div class="space-y-3 mb-6">
+                            <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg" data-mock="true">
+                                <div class="w-10 h-10 bg-korean-brown rounded-full flex items-center justify-center text-white font-bold">이</div>
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-sm">"헐 대박" 의 뜻</h4>
+                                    <p class="text-xs text-gray-500">이수진 • 1시간 전</p>
+                                </div>
+                                <i class="fas fa-thumbs-up text-korean-brown"></i>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg" data-mock="true">
+                                <div class="w-10 h-10 bg-korean-gold rounded-full flex items-center justify-center text-white font-bold">최</div>
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-sm">존댓말 사용법</h4>
+                                    <p class="text-xs text-gray-500">최영호 • 3시간 전</p>
+                                </div>
+                                <i class="fas fa-reply text-gray-400"></i>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                        <button data-event="click:enterExpressionsBoard" class="w-full bg-korean-brown text-white py-3 rounded-lg hover:bg-amber-800 transition-colors">
+                            게시판 입장
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Travel Board -->
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div class="relative h-48">
+                        <!-- Korean drama scene image -->
+                        <img src="https://pixabay.com/get/gf57d903f698f9bf3ac21bbac0b7190a4b01818ad1e6207684fa90f548af3b74eed260a62f80b892f94338bd89cea69e074241ca61ecef7a861be3ca75f8bd801_1280.jpg" alt="Korean drama scene location" class="w-full h-full object-cover" />
+                        <div class="absolute inset-0 bg-korean-slate/80"></div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="text-center text-white">
+                                <i class="fas fa-map-marker-alt text-4xl mb-2"></i>
+                                <h3 class="text-2xl font-bold">여행지 게시판</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-gray-600 mb-4">드라마 촬영지와 한국 여행 후기를 나눠보세요</p>
+                        <!-- @MAP: recentTravelPosts.map(post => ( -->
+                        <div class="space-y-3 mb-6">
+                            <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg" data-mock="true">
+                                <div class="w-10 h-10 bg-korean-slate rounded-full flex items-center justify-center text-white font-bold">한</div>
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-sm">제주도 여행 후기</h4>
+                                    <p class="text-xs text-gray-500">한지민 • 4시간 전</p>
+                                </div>
+                                <i class="fas fa-camera text-korean-slate"></i>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg" data-mock="true">
+                                <div class="w-10 h-10 bg-korean-red rounded-full flex items-center justify-center text-white font-bold">정</div>
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-sm">경복궁 촬영지 방문</h4>
+                                    <p class="text-xs text-gray-500">정우성 • 6시간 전</p>
+                                </div>
+                                <i class="fas fa-star text-korean-gold"></i>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                        <button data-event="click:enterTravelBoard" class="w-full bg-korean-slate text-white py-3 rounded-lg hover:bg-slate-600 transition-colors">
+                            게시판 입장
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: CommunityBoards -->
+
+    <!-- @COMPONENT: FeaturesSection -->
+    <section class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-korean-slate mb-4">특별한 기능들</h2>
+                <p class="text-xl text-gray-600">K-Drama Kitchen만의 독특한 경험을 제공합니다</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="text-center p-6">
+                    <div class="w-16 h-16 bg-korean-red/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-robot text-korean-red text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">AI 레시피 분석</h3>
+                    <p class="text-gray-600">드라마 장면을 분석하여 정확한 레시피를 제공합니다</p>
+                </div>
+
+                <div class="text-center p-6">
+                    <div class="w-16 h-16 bg-korean-brown/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-graduation-cap text-korean-brown text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">한국어 학습</h3>
+                    <p class="text-gray-600">드라마 속 표현들을 자연스럽게 학습할 수 있습니다</p>
+                </div>
+
+                <div class="text-center p-6">
+                    <div class="w-16 h-16 bg-korean-slate/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-route text-korean-slate text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">촬영지 투어</h3>
+                    <p class="text-gray-600">실제 드라마 촬영지를 방문할 수 있는 여행 코스를 제안합니다</p>
+                </div>
+
+                <div class="text-center p-6">
+                    <div class="w-16 h-16 bg-korean-gold/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-users text-korean-gold text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">커뮤니티</h3>
+                    <p class="text-gray-600">같은 관심사를 가진 사람들과 소통하고 정보를 공유하세요</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: FeaturesSection -->
+
+    <!-- @COMPONENT: Footer -->
+    <footer class="bg-korean-slate text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-utensils text-korean-red text-2xl"></i>
+                        <h3 class="text-xl font-bold">K-Drama Kitchen</h3>
+                    </div>
+                    <p class="text-gray-300">한국 드라마와 요리 문화를 통해 새로운 경험을 만들어보세요.</p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold mb-4">서비스</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-korean-red transition-colors">레시피 검색</a></li>
+                        <li><a href="#" class="hover:text-korean-red transition-colors">한글 표현</a></li>
+                        <li><a href="#" class="hover:text-korean-red transition-colors">여행지 추천</a></li>
+                        <li><a href="#" class="hover:text-korean-red transition-colors">커뮤니티</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold mb-4">지원</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-korean-red transition-colors">도움말</a></li>
+                        <li><a href="#" class="hover:text-korean-red transition-colors">문의하기</a></li>
+                        <li><a href="#" class="hover:text-korean-red transition-colors">이용약관</a></li>
+                        <li><a href="#" class="hover:text-korean-red transition-colors">개인정보처리방침</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold mb-4">소셜 미디어</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 bg-korean-red rounded-full flex items-center justify-center hover:bg-red-700 transition-colors">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-korean-red rounded-full flex items-center justify-center hover:bg-red-700 transition-colors">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-korean-red rounded-full flex items-center justify-center hover:bg-red-700 transition-colors">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-600 mt-8 pt-8 text-center text-gray-300">
+                <p>&copy; 2024 K-Drama Kitchen. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <script>
+        // TODO: Implement Replit Auth integration
+        // TODO: Implement PostgreSQL database connections
+        // TODO: Implement business logic for recipe search, Korean expressions, and travel recommendations
+        // TODO: Implement community board CRUD operations
+        // TODO: Implement comment system for community boards
+        
+        (function() {
+            // Smooth scrolling for navigation links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            // Header background change on scroll
+            const header = document.querySelector('header');
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 100) {
+                    header.classList.add('bg-white', 'shadow-lg');
+                    header.classList.remove('bg-white/95');
+                } else {
+                    header.classList.remove('bg-white', 'shadow-lg');
+                    header.classList.add('bg-white/95');
+                }
+            });
+
+            // Mock interaction handlers
+            document.querySelectorAll('[data-event]').forEach(element => {
+                const event = element.dataset.event.split(':')[1];
+                element.addEventListener('click', function() {
+                    console.log(`${event} triggered`);
+                    // TODO: Implement actual functionality
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>드라마 x 맛집 - K-Drama Food & Travel Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'korean-red': '#FF6B6B',
+                    'korean-teal': '#4ECDC4',
+                    'korean-yellow': '#FFE66D',
+                    'korean-mint': '#95E1D3',
+                    'korean-navy': '#2C3E50'
+                },
+                fontFamily: {
+                    'korean': ['Noto Sans KR', 'sans-serif'],
+                    'inter': ['Inter', 'sans-serif']
+                }
+            }
+        }
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 font-korean">
+    <!-- @COMPONENT: Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-korean-red to-korean-teal rounded-xl flex items-center justify-center">
+                        <i class="fas fa-tv text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-korean-navy">드라마 x 맛집</h1>
+                        <p class="text-sm text-gray-600">K-Drama Food & Travel Guide</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button class="px-3 py-2 text-sm font-medium text-korean-navy hover:bg-gray-100 rounded-lg transition-colors">
+                        한국어
+                    </button>
+                    <span class="text-gray-300">|</span>
+                    <button class="px-3 py-2 text-sm font-medium text-gray-500 hover:bg-gray-100 rounded-lg transition-colors">
+                        English
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- @COMPONENT: SearchForm -->
+    <div class="bg-white border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-korean-navy mb-3">드라마 속 그 맛을 찾아서</h2>
+                    <p class="text-lg text-gray-600">좋아하는 드라마와 메뉴를 입력하면, 레시피부터 여행지까지 모든 것을 알려드려요!</p>
+                </div>
+                
+                <div class="bg-gradient-to-r from-korean-red/5 to-korean-teal/5 rounded-2xl p-6 border border-gray-100">
+                    <form class="space-y-6" data-implementation="Should trigger real-time search on input change">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label for="drama-input" class="block text-sm font-medium text-korean-navy">
+                                    <i class="fas fa-tv mr-2 text-korean-red"></i>드라마 제목
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="drama-input" 
+                                    data-bind="searchForm.drama"
+                                    placeholder="예: 사랑의 불시착, 오징어 게임, 이태원 클라쓰..."
+                                    class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-korean-teal focus:border-transparent transition-all duration-200 text-korean-navy placeholder-gray-400"
+                                    data-mock="true"
+                                />
+                            </div>
+                            <div class="space-y-2">
+                                <label for="menu-input" class="block text-sm font-medium text-korean-navy">
+                                    <i class="fas fa-utensils mr-2 text-korean-teal"></i>메뉴 이름
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="menu-input" 
+                                    data-bind="searchForm.menu"
+                                    placeholder="예: 짜파구리, 김치찌개, 치킨..."
+                                    class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-korean-teal focus:border-transparent transition-all duration-200 text-korean-navy placeholder-gray-400"
+                                    data-mock="true"
+                                />
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-center">
+                            <button 
+                                type="submit" 
+                                data-event="click:handleSearch"
+                                data-implementation="Should validate inputs and trigger search across all sections"
+                                class="px-8 py-3 bg-gradient-to-r from-korean-red to-korean-teal text-white font-medium rounded-xl hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200 flex items-center space-x-2"
+                            >
+                                <i class="fas fa-search"></i>
+                                <span>검색하기</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: SearchForm -->
+
+    <!-- @COMPONENT: MainContent -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- @STATE: isLoading:boolean = false, searchResults:object = {} -->
+        
+        <!-- Loading State -->
+        <div id="loading-state" class="hidden text-center py-12" data-bind="isLoading">
+            <div class="inline-flex items-center space-x-3">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-korean-red"></div>
+                <span class="text-lg text-korean-navy font-medium">검색 중...</span>
+            </div>
+        </div>
+
+        <!-- Results Grid -->
+        <div id="results-grid" class="grid lg:grid-cols-3 gap-8">
+            <!-- @COMPONENT: RecipeSection -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-korean-red to-korean-red/80 px-6 py-4">
+                    <h3 class="text-xl font-bold text-white flex items-center">
+                        <i class="fas fa-utensils mr-3"></i>
+                        드라마 속 레시피
+                    </h3>
+                    <p class="text-korean-red/20 text-sm mt-1">Drama-inspired Recipe</p>
+                </div>
+                
+                <div class="p-6 h-96 overflow-y-auto" data-implementation="Should scroll independently">
+                    <!-- Mock Recipe Content -->
+                    <div data-mock="true" data-bind="searchResults.recipe">
+                        <div class="mb-6">
+                            <!-- A delicious bowl of ramyeon (Korean instant noodles) with vegetables and egg -->
+                            <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400" alt="Korean ramyeon bowl" class="w-full h-48 object-cover rounded-xl mb-4" data-mock-image="true" />
+                            
+                            <h4 class="text-lg font-semibold text-korean-navy mb-2">기생충 속 짜파구리 (Ram-don)</h4>
+                            <p class="text-sm text-gray-600 mb-4">영화 '기생충'에서 유명해진 짜파구리! 간단하지만 맛있는 한국식 퓨전 요리입니다.</p>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <h5 class="font-medium text-korean-navy mb-2 flex items-center">
+                                    <i class="fas fa-shopping-basket mr-2 text-korean-teal"></i>재료
+                                </h5>
+                                <ul class="text-sm text-gray-700 space-y-1 ml-6">
+                                    <li>• 짜파게티 1개</li>
+                                    <li>• 너구리 1개</li>
+                                    <li>• 한우 1등급 등심 200g</li>
+                                    <li>• 대파 1/2대</li>
+                                    <li>• 양파 1/4개</li>
+                                </ul>
+                            </div>
+                            
+                            <div>
+                                <h5 class="font-medium text-korean-navy mb-2 flex items-center">
+                                    <i class="fas fa-fire mr-2 text-korean-red"></i>조리법
+                                </h5>
+                                <ol class="text-sm text-gray-700 space-y-2 ml-6">
+                                    <li>1. 물 600ml를 끓인다</li>
+                                    <li>2. 면과 건더기를 넣고 4분간 끓인다</li>
+                                    <li>3. 한우를 팬에 구워 올린다</li>
+                                    <li>4. 대파와 양파를 올려 완성!</li>
+                                </ol>
+                            </div>
+                            
+                            <div class="bg-korean-yellow/10 p-4 rounded-xl">
+                                <h5 class="font-medium text-korean-navy mb-2 flex items-center">
+                                    <i class="fas fa-star mr-2 text-korean-yellow"></i>드라마 포인트
+                                </h5>
+                                <p class="text-sm text-gray-700">영화에서는 고급 한우를 사용했지만, 일반 소고기나 계란으로도 충분히 맛있어요!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: RecipeSection -->
+
+            <!-- @COMPONENT: ExpressionsSection -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-korean-teal to-korean-teal/80 px-6 py-4">
+                    <h3 class="text-xl font-bold text-white flex items-center">
+                        <i class="fas fa-comments mr-3"></i>
+                        한글 표현
+                    </h3>
+                    <p class="text-korean-teal/20 text-sm mt-1">Korean Expressions</p>
+                </div>
+                
+                <div class="p-6 h-96 overflow-y-auto" data-implementation="Should scroll independently">
+                    <!-- Mock Expressions Content -->
+                    <div data-mock="true" data-bind="searchResults.expressions">
+                        <div class="space-y-6">
+                            <div class="bg-korean-mint/10 p-4 rounded-xl">
+                                <h4 class="font-medium text-korean-navy mb-2">음식 관련 표현</h4>
+                                <div class="space-y-3">
+                                    <div class="border-l-4 border-korean-teal pl-4">
+                                        <p class="text-korean-navy font-medium">"맛있겠다!"</p>
+                                        <p class="text-sm text-gray-600">That looks delicious!</p>
+                                        <p class="text-xs text-korean-teal mt-1">드라마에서 자주 나오는 표현</p>
+                                    </div>
+                                    
+                                    <div class="border-l-4 border-korean-teal pl-4">
+                                        <p class="text-korean-navy font-medium">"배고파 죽겠어"</p>
+                                        <p class="text-sm text-gray-600">I'm starving to death</p>
+                                        <p class="text-xs text-korean-teal mt-1">과장된 배고픔 표현</p>
+                                    </div>
+                                    
+                                    <div class="border-l-4 border-korean-teal pl-4">
+                                        <p class="text-korean-navy font-medium">"한 그릇 뚝딱!"</p>
+                                        <p class="text-sm text-gray-600">Finished a whole bowl in no time!</p>
+                                        <p class="text-xs text-korean-teal mt-1">빨리 먹는 모습을 표현</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-korean-yellow/10 p-4 rounded-xl">
+                                <h4 class="font-medium text-korean-navy mb-2">문화적 표현</h4>
+                                <div class="space-y-3">
+                                    <div class="border-l-4 border-korean-yellow pl-4">
+                                        <p class="text-korean-navy font-medium">"잘 먹겠습니다"</p>
+                                        <p class="text-sm text-gray-600">I will eat well (before eating)</p>
+                                        <p class="text-xs text-korean-yellow mt-1">식사 전 인사</p>
+                                    </div>
+                                    
+                                    <div class="border-l-4 border-korean-yellow pl-4">
+                                        <p class="text-korean-navy font-medium">"잘 먹었습니다"</p>
+                                        <p class="text-sm text-gray-600">I ate well (after eating)</p>
+                                        <p class="text-xs text-korean-yellow mt-1">식사 후 인사</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-korean-red/10 p-4 rounded-xl">
+                                <h4 class="font-medium text-korean-navy mb-2">드라마 속 명대사</h4>
+                                <div class="space-y-3">
+                                    <div class="border-l-4 border-korean-red pl-4">
+                                        <p class="text-korean-navy font-medium">"이 맛이야!"</p>
+                                        <p class="text-sm text-gray-600">This is the taste!</p>
+                                        <p class="text-xs text-korean-red mt-1">원하던 맛을 찾았을 때</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: ExpressionsSection -->
+
+            <!-- @COMPONENT: TravelSection -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-korean-yellow to-korean-yellow/80 px-6 py-4">
+                    <h3 class="text-xl font-bold text-white flex items-center">
+                        <i class="fas fa-map-marked-alt mr-3"></i>
+                        여행지 정보
+                    </h3>
+                    <p class="text-korean-yellow/20 text-sm mt-1">Travel Destinations</p>
+                </div>
+                
+                <div class="p-6 h-96 overflow-y-auto" data-implementation="Should scroll independently">
+                    <!-- Mock Travel Content -->
+                    <div data-mock="true" data-bind="searchResults.travel">
+                        <div class="space-y-6">
+                            <div class="border border-gray-100 rounded-xl overflow-hidden">
+                                <!-- A bustling Korean street market with food stalls and lanterns -->
+                                <img src="https://pixabay.com/get/g54f6ca609a4b36a406b5b15a79d69a61ac5dfe0507facc70ddac56e01dae89b330b82522cc190eead913dcf82120ad28cad4dc8ce038d4459190434e5f047099_1280.jpg" alt="Korean street market scene" class="w-full h-32 object-cover" data-mock-image="true" />
+                                <div class="p-4">
+                                    <h4 class="font-semibold text-korean-navy mb-2 flex items-center">
+                                        <i class="fas fa-store mr-2 text-korean-red"></i>
+                                        광장시장
+                                    </h4>
+                                    <p class="text-sm text-gray-600 mb-3">서울의 대표 전통시장으로 다양한 길거리 음식을 맛볼 수 있어요.</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs bg-korean-mint/20 text-korean-navy px-2 py-1 rounded-full">서울특별시</span>
+                                        <span class="text-xs text-korean-teal flex items-center">
+                                            <i class="fas fa-star mr-1"></i>4.5
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="border border-gray-100 rounded-xl overflow-hidden">
+                                <!-- A scenic view of Busan's colorful Gamcheon Culture Village -->
+                                <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=300" alt="Gamcheon Culture Village in Busan" class="w-full h-32 object-cover" data-mock-image="true" />
+                                <div class="p-4">
+                                    <h4 class="font-semibold text-korean-navy mb-2 flex items-center">
+                                        <i class="fas fa-mountain mr-2 text-korean-teal"></i>
+                                        감천문화마을
+                                    </h4>
+                                    <p class="text-sm text-gray-600 mb-3">부산의 대표 관광지로 알록달록한 집들과 맛집들이 가득해요.</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs bg-korean-yellow/20 text-korean-navy px-2 py-1 rounded-full">부산광역시</span>
+                                        <span class="text-xs text-korean-teal flex items-center">
+                                            <i class="fas fa-star mr-1"></i>4.7
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="border border-gray-100 rounded-xl overflow-hidden">
+                                <!-- A traditional Korean hanok village with wooden architecture -->
+                                <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=300" alt="Korean hanok traditional village" class="w-full h-32 object-cover" data-mock-image="true" />
+                                <div class="p-4">
+                                    <h4 class="font-semibold text-korean-navy mb-2 flex items-center">
+                                        <i class="fas fa-home mr-2 text-korean-yellow"></i>
+                                        북촌한옥마을
+                                    </h4>
+                                    <p class="text-sm text-gray-600 mb-3">전통 한옥을 배경으로 한 많은 드라마의 촬영지입니다.</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs bg-korean-red/20 text-korean-navy px-2 py-1 rounded-full">서울특별시</span>
+                                        <span class="text-xs text-korean-teal flex items-center">
+                                            <i class="fas fa-star mr-1"></i>4.6
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gradient-to-r from-korean-mint/10 to-korean-teal/10 p-4 rounded-xl">
+                                <h5 class="font-medium text-korean-navy mb-2 flex items-center">
+                                    <i class="fas fa-lightbulb mr-2 text-korean-teal"></i>여행 팁
+                                </h5>
+                                <ul class="text-sm text-gray-700 space-y-1">
+                                    <li>• 대중교통 이용 시 T-money 카드 구매 추천</li>
+                                    <li>• 한국어 번역 앱 준비하기</li>
+                                    <li>• 맛집은 현지인들이 많은 곳으로!</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: TravelSection -->
+        </div>
+    </main>
+    <!-- @END_COMPONENT: MainContent -->
+
+    <!-- @COMPONENT: Footer -->
+    <footer class="bg-korean-navy text-white mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div class="md:col-span-2">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-8 h-8 bg-gradient-to-r from-korean-red to-korean-teal rounded-lg flex items-center justify-center">
+                            <i class="fas fa-tv text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold">Let me analyze this request:
+
+The user wants an app that combines Korean dramas with recipes, Korean language expressions, and travel recommendations based on drama titles and menu input.
+
+Key features:
+- Input form for drama title and menu at the top
+- Three-column layout at the bottom for: recipes, Korean expressions, travel destinations
+- Responsive design (mobile stacks vertically)
+- Real-time search updates
+- Each section scrollable
+- Single page application
+- Korean/English support
+- Loading states and error handling
+
+Let me think about the design approach:
+
+1. Initial Analysis: This is a content-rich app that combines entertainment (dramas), education (language), culinary (recipes), and travel. It's experience-focused with visual elements but also information-dense. This seems like it would benefit from a hybrid approach.
+
+2. Given the Korean cultural focus and the combination of entertainment + practical information, I think I'll take inspiration from Korean app design patterns and create something that feels both modern and culturally appropriate.
+
+3. Design Approach: I'll use a clean, modern approach with subtle Korean design influences. Think about apps like Kakao or Naver - clean, functional, but with personality.
+
+Color palette: 
+- Primary: Korean traditional colors adapted for modern UI (maybe a warm red/coral)
+- Secondary: Soft greens or blues
+- Neutrals: Clean grays and whites
+- Accent: Gold/yellow for highlights
+
+Typography: Clean, readable fonts that work well with both Korean and English text.
+
+Layout: Grid-based with clear sections, good spacing, responsive design.
+
+Let me create this mockup now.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# style
+**Design Approach**: Hybrid approach combining modern Korean app design patterns with international usability standards. Takes inspiration from popular Korean platforms like Kakao and Naver while maintaining clean, functional aesthetics.
+
+**Color Palette**: 
+- Primary: #E63946 (Korean traditional red)
+- Secondary: #457B9D (Calm blue) 
+- Accent: #F1C40F (Golden yellow)
+- Neutral: #F8F9FA, #495057, #212529
+- Success: #28A745, Error: #DC3545
+
+**Typography**: Inter font family for excellent Korean/English readability, with clear hierarchy using weights 400, 500, 600, 700.
+
+**Layout**: CSS Grid-based responsive system with 3-column desktop layout transitioning to stacked mobile layout. 16px base spacing unit with consistent padding/margins.
+
+**Components**: Card-based design with subtle shadows, rounded corners, clean input fields with focus states, and loading skeletons.
+
+# directory_structure
+```json
+[
+     {"path": "production_design_mockup.html", "status": "new"}
+]
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K-Drama Recipe & Travel Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#E63946',
+                        secondary: '#457B9D',
+                        accent: '#F1C40F',
+                        neutral: {
+                            50: '#F8F9FA',
+                            100: '#E9ECEF',
+                            500: '#495057',
+                            900: '#212529'
+                        }
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-neutral-50 font-inter min-h-screen">
+    <!-- @COMPONENT: Header -->
+    <header class="bg-white shadow-sm border-b border-neutral-100">
+        <div class="max-w-7xl mx-auto px-4 py-6">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-neutral-900 mb-2">
+                    <span class="text-primary">K-Drama</span> Recipe & Travel Guide
+                </h1>
+                <p class="text-neutral-500 text-lg">드라마와 함께하는 맛있는 여행</p>
+            </div>
+            
+            <!-- @COMPONENT: SearchForm -->
+            <div class="max-w-4xl mx-auto">
+                <form class="grid grid-cols-1 md:grid-cols-3 gap-4" data-event="submit:handleSearch">
+                    <div class="md:col-span-1">
+                        <label for="drama-title" class="block text-sm font-medium text-neutral-700 mb-2">
+                            <i class="fas fa-tv mr-2 text-primary"></i>드라마 제목
+                        </label>
+                        <input 
+                            type="text" 
+                            id="drama-title" 
+                            placeholder="예: 사랑의 불시착, Crash Landing on You"
+                            class="w-full px-4 py-3 border border-neutral-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                            data-bind="searchForm.dramaTitle"
+                            data-mock="true"
+                        />
+                    </div>
+                    <div class="md:col-span-1">
+                        <label for="menu-name" class="block text-sm font-medium text-neutral-700 mb-2">
+                            <i class="fas fa-utensils mr-2 text-primary"></i>메뉴명
+                        </label>
+                        <input 
+                            type="text" 
+                            id="menu-name" 
+                            placeholder="예: 김치찌개, 불고기"
+                            class="w-full px-4 py-3 border border-neutral-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                            data-bind="searchForm.menuName"
+                            data-mock="true"
+                        />
+                    </div>
+                    <div class="md:col-span-1 flex items-end">
+                        <button 
+                            type="submit" 
+                            class="w-full bg-primary text-white py-3 px-6 rounded-lg hover:bg-red-600 transition-colors duration-200 font-medium"
+                            data-event="click:handleSearch"
+                            data-implementation="Should validate inputs and trigger search"
+                        >
+                            <i class="fas fa-search mr-2"></i>검색하기
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- @COMPONENT: MainContent -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <!-- @STATE: isLoading:boolean = false, searchResults:object = null -->
+        
+        <!-- Loading State -->
+        <div id="loading-state" class="hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- @MAP: [1,2,3].map(index => ( -->
+                <div class="bg-white rounded-xl p-6 shadow-sm">
+                    <div class="animate-pulse">
+                        <div class="h-4 bg-neutral-200 rounded w-3/4 mb-4"></div>
+                        <div class="space-y-3">
+                            <div class="h-3 bg-neutral-200 rounded"></div>
+                            <div class="h-3 bg-neutral-200 rounded w-5/6"></div>
+                            <div class="h-3 bg-neutral-200 rounded w-4/6"></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_MAP )) -->
+            </div>
+        </div>
+
+        <!-- Results Grid -->
+        <div id="results-container" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- @COMPONENT: RecipeSection -->
+            <div class="bg-white rounded-xl shadow-sm border border-neutral-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-primary to-red-500 text-white p-6">
+                    <h2 class="text-xl font-semibold mb-2">
+                        <i class="fas fa-chef-hat mr-2"></i>드라마 레시피
+                    </h2>
+                    <p class="text-red-100 text-sm">드라마 속 그 맛을 재현해보세요</p>
+                </div>
+                
+                <div class="p-6 max-h-96 overflow-y-auto" data-mock="true">
+                    <!-- Recipe Content -->
+                    <div class="mb-6">
+                        <h3 class="font-semibold text-lg text-neutral-900 mb-3" data-bind="recipe.title">
+                            사랑의 불시착 스타일 김치찌개
+                        </h3>
+                        
+                        <!-- Drama Connection -->
+                        <div class="bg-accent/10 border-l-4 border-accent p-4 mb-4">
+                            <p class="text-sm text-neutral-700" data-bind="recipe.dramaConnection">
+                                <strong>드라마 포인트:</strong> 윤세리가 북한에서 처음 맛본 따뜻한 김치찌개의 그 맛!
+                            </p>
+                        </div>
+
+                        <!-- Ingredients -->
+                        <h4 class="font-medium text-neutral-900 mb-3">재료 (2인분)</h4>
+                        <ul class="space-y-2 mb-4" data-bind="recipe.ingredients">
+                            <li class="flex items-center text-sm text-neutral-700">
+                                <i class="fas fa-circle text-primary text-xs mr-3"></i>
+                                신김치 200g
+                            </li>
+                            <li class="flex items-center text-sm text-neutral-700">
+                                <i class="fas fa-circle text-primary text-xs mr-3"></i>
+                                돼지고기 100g
+                            </li>
+                            <li class="flex items-center text-sm text-neutral-700">
+                                <i class="fas fa-circle text-primary text-xs mr-3"></i>
+                                두부 1/2모
+                            </li>
+                            <li class="flex items-center text-sm text-neutral-700">
+                                <i class="fas fa-circle text-primary text-xs mr-3"></i>
+                                대파 1대
+                            </li>
+                        </ul>
+
+                        <!-- Instructions -->
+                        <h4 class="font-medium text-neutral-900 mb-3">조리법</h4>
+                        <ol class="space-y-3" data-bind="recipe.instructions">
+                            <li class="flex text-sm text-neutral-700">
+                                <span class="bg-primary text-white rounded-full w-6 h-6 flex items-center justify-center text-xs mr-3 mt-0.5 flex-shrink-0">1</span>
+                                신김치를 적당한 크기로 자르고 김치 국물은 따로 보관해주세요.
+                            </li>
+                            <li class="flex text-sm text-neutral-700">
+                                <span class="bg-primary text-white rounded-full w-6 h-6 flex items-center justify-center text-xs mr-3 mt-0.5 flex-shrink-0">2</span>
+                                팬에 기름을 두르고 돼지고기를 볶아주세요.
+                            </li>
+                            <li class="flex text-sm text-neutral-700">
+                                <span class="bg-primary text-white rounded-full w-6 h-6 flex items-center justify-center text-xs mr-3 mt-0.5 flex-shrink-0">3</span>
+                                김치를 넣고 함께 볶은 후 물과 김치국물을 넣어 끓여주세요.
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: RecipeSection -->
+
+            <!-- @COMPONENT: KoreanExpressionsSection -->
+            <div class="bg-white rounded-xl shadow-sm border border-neutral-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-secondary to-blue-500 text-white p-6">
+                    <h2 class="text-xl font-semibold mb-2">
+                        <i class="fas fa-language mr-2"></i>한글 표현
+                    </h2>
+                    <p class="text-blue-100 text-sm">드라마와 음식 관련 한국어를 배워보세요</p>
+                </div>
+                
+                <div class="p-6 max-h-96 overflow-y-auto" data-mock="true">
+                    <!-- Korean Expressions Content -->
+                    <div class="space-y-6">
+                        
+                        <!-- Drama-related expressions -->
+                        <div>
+                            <h3 class="font-semibold text-lg text-neutral-900 mb-4">드라마 관련 표현</h3>
+                            <!-- @MAP: dramaExpressions.map(expression => ( -->
+                            <div class="bg-neutral-50 rounded-lg p-4 mb-3">
+                                <div class="flex items-start space-x-3">
+                                    <div class="bg-secondary text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-medium">1</div>
+                                    <div class="flex-1">
+                                        <h4 class="font-medium text-neutral-900 mb-1" data-bind="expression.korean">
+                                            "정말 맛있어 보이네요!"
+                                        </h4>
+                                        <p class="text-sm text-neutral-600 mb-1" data-bind="expression.romanization">
+                                            Jeongmal masisseo boyeoneyo!
+                                        </p>
+                                        <p class="text-sm text-neutral-500" data-bind="expression.english">
+                                            It looks really delicious!
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                            
+                            <div class="bg-neutral-50 rounded-lg p-4 mb-3">
+                                <div class="flex items-start space-x-3">
+                                    <div class="bg-secondary text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-medium">2</div>
+                                    <div class="flex-1">
+                                        <h4 class="font-medium text-neutral-900 mb-1">
+                                            "이 요리 레시피 좀 알려주세요."
+                                        </h4>
+                                        <p class="text-sm text-neutral-600 mb-1">
+                                            I yori resipi jom allyeojuseyo.
+                                        </p>
+                                        <p class="text-sm text-neutral-500">
+                                            Please tell me the recipe for this dish.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-neutral-50 rounded-lg p-4 mb-3">
+                                <div class="flex items-start space-x-3">
+                                    <div class="bg-secondary text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-medium">3</div>
+                                    <div class="flex-1">
+                                        <h4 class="font-medium text-neutral-900 mb-1">
+                                            "집에서 만들어볼게요."
+                                        </h4>
+                                        <p class="text-sm text-neutral-600 mb-1">
+                                            Jibeseo mandeureobolgeyo.
+                                        </p>
+                                        <p class="text-sm text-neutral-500">
+                                            I'll try making it at home.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cultural Context -->
+                        <div class="border-t border-neutral-200 pt-6">
+                            <h3 class="font-semibold text-lg text-neutral-900 mb-4">문화적 맥락</h3>
+                            <div class="bg-accent/10 border-l-4 border-accent p-4">
+                                <p class="text-sm text-neutral-700">
+                                    <strong>음식 예절:</strong> 한국에서는 음식을 먹을 때 "잘 먹겠습니다"라고 말하고, 다 먹은 후에는 "잘 먹었습니다"라고 인사하는 것이 예의입니다.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: KoreanExpressionsSection -->
+
+            <!-- @COMPONENT: TravelSection -->
+            <div class="bg-white rounded-xl shadow-sm border border-neutral-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-accent to-yellow-500 text-white p-6">
+                    <h2 class="text-xl font-semibold mb-2">
+                        <i class="fas fa-map-marked-alt mr-2"></i>여행지 추천
+                    </h2>
+                    <p class="text-yellow-100 text-sm">드라마 촬영지를 직접 방문해보세요</p>
+                </div>
+                
+                <div class="p-6 max-h-96 overflow-y-auto" data-mock="true">
+                    <!-- Travel Content -->
+                    <div class="space-y-6">
+                        
+                        <!-- Main destination -->
+                        <div>
+                            <h3 class="font-semibold text-lg text-neutral-900 mb-4">주요 촬영지</h3>
+                            
+                            <div class="bg-gradient-to-br from-neutral-50 to-neutral-100 rounded-lg p-4 mb-4">
+                                <!-- Swiss Alps location image placeholder -->
+                                <!-- A stunning view of Swiss Alps with snow-capped mountains and green valleys -->
+                                <img src="https://images.unsplash.com/photo-1531973968078-9bb02785f13d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=400" alt="Swiss Alps landscape" class="w-full h-32 object-cover rounded-lg mb-3" data-mock-image="true" />
+                                
+                                <h4 class="font-medium text-neutral-900 mb-2" data-bind="destination.name">
+                                    스위스 알프스 - 시지테르니 빌리지
+                                </h4>
+                                <p class="text-sm text-neutral-600 mb-3" data-bind="destination.description">
+                                    사랑의 불시착에서 윤세리가 떨어진 그곳! 실제로는 스위스의 아름다운 알프스 지역에서 촬영되었습니다.
+                                </p>
+                                
+                                <div class="flex items-center text-sm text-neutral-500 mb-2">
+                                    <i class="fas fa-map-marker-alt mr-2 text-accent"></i>
+                                    <span data-bind="destination.location">스위스 베른 주</span>
+                                </div>
+                                
+                                <div class="flex items-center text-sm text-neutral-500">
+                                    <i class="fas fa-clock mr-2 text-accent"></i>
+                                    <span data-bind="destination.bestTime">5월-10월 방문 추천</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Korean locations -->
+                        <div>
+                            <h3 class="font-semibold text-lg text-neutral-900 mb-4">국내 관련 장소</h3>
+                            
+                            <!-- @MAP: koreanLocations.map(location => ( -->
+                            <div class="border border-neutral-200 rounded-lg p-4 mb-3">
+                                <div class="flex items-start space-x-3">
+                                    <div class="bg-accent text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-medium">1</div>
+                                    <div class="flex-1">
+                                        <h4 class="font-medium text-neutral-900 mb-1" data-bind="location.name">
+                                            경기도 가평군 - 쁘띠프랑스
+                                        </h4>
+                                        <p class="text-sm text-neutral-600 mb-2" data-bind="location.description">
+                                            드라마 속 유럽 분위기를 재현한 테마파크로, 김치찌개를 먹으며 드라마를 추억할 수 있는 카페들이 있습니다.
+                                        </p>
+                                        <div class="flex items-center text-xs text-neutral-500">
+                                            <i class="fas fa-star mr-1 text-accent"></i>
+                                            <span>드라마 촬영지 투어 가능</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                            
+                            <div class="border border-neutral-200 rounded-lg p-4 mb-3">
+                                <div class="flex items-start space-x-3">
+                                    <div class="bg-accent text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-medium">2</div>
+                                    <div class="flex-1">
+                                        <h4 class="font-medium text-neutral-900 mb-1">
+                                            서울 종로구 - 통인시장
+                                        </h4>
+                                        <p class="text-sm text-neutral-600 mb-2">
+                                            전통 김치찌개의 진짜 맛을 경험할 수 있는 전통시장으로, 드라마 속 북한 음식 문화를 체험해볼 수 있습니다.
+                                        </p>
+                                        <div class="flex items-center text-xs text-neutral-500">
+                                            <i class="fas fa-utensils mr-1 text-accent"></i>
+                                            <span>전통 음식 체험 가능</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Travel Tips -->
+                        <div class="border-t border-neutral-200 pt-6">
+                            <h3 class="font-semibold text-lg text-neutral-900 mb-4">여행 팁</h3>
+                            <div class="bg-accent/10 border-l-4 border-accent p-4">
+                                <p class="text-sm text-neutral-700">
+                                    <strong>음식 체험:</strong> 각 여행지에서 해당 드라마의 대표 음식을 맛보며 드라마 속 장면을 재현해보세요!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: TravelSection -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="text-center py-16">
+            <div class="max-w-md mx-auto">
+                <div class="w-24 h-24 bg-neutral-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-search text-4xl text-neutral-400"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-neutral-900 mb-2">검색을 시작해보세요</h3>
+                <p class="text-neutral-500">
+                    좋아하는 드라마와 메뉴를 입력하면<br>
+                    레시피, 한글 표현, 여행지 정보를 한번에 볼 수 있습니다.
+                </p>
+            </div>
+        </div>
+    </main>
+    <!-- @END_COMPONENT: MainContent -->
+
+    <!-- @COMPONENT: Footer -->
+    <footer class="bg-white border-t border-neutral-100 mt-16">
+        <div class="max-w-7xl mx-auto px-4 py-8">
+            <div class="text-center">
+                <p class="text-neutral-500 text-sm">
+                    © 2024 K-Drama Recipe & Travel Guide. Made with ❤️ for K-Drama lovers
+                </p>
+                <div class="mt-4 space-x-6">
+                    <a href="#" class="text-neutral-400 hover:text-primary transition-colors">
+                        <i class="fab fa-instagram text-xl"></i>
+                    </a>
+                    <a href="#" class="text-neutral-400 hover:text-primary transition-colors">
+                        <i class="fab fa-youtube text-xl"></i>
+                    </a>
+                    <a href="#" class="text-neutral-400 hover:text-primary transition-colors">
+                        <i class="fab fa-facebook text-xl"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <script>
+        // TODO: Implement search functionality, API calls, and state management
+        (function() {
+            // Initialize app state
+            let appState = {
+                isLoading: false,
+                searchResults: null,
+                currentQuery: { dramaTitle: '', menuName: '' }
+            };
+
+            // DOM elements
+            const loadingState = document.getElementById('loading-state');
+            const resultsContainer = document.getElementById('results-container');
+            const emptyState = document.getElementById('empty-state');
+            const searchForm = document.querySelector('form');
+
+            // Show different states
+            function showState(state) {
+                loadingState.classList.add('hidden');
+                resultsContainer.classList.add('hidden');
+                emptyState.classList.add('hidden');
+                
+                if (state === 'loading') {
+                    loadingState.classList.remove('hidden');
+                } else if (state === 'results') {
+                    resultsContainer.classList.remove('hidden');
+                } else {
+                    emptyState.classList.remove('hidden');
+                }
+            }
+
+            // Form submission handler
+            searchForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(e.target);
+                const dramaTitle = document.getElementById('drama-title').value;
+                const menuName = document.getElementById('menu-name').value;
+                
+                if (dramaTitle.trim() || menuName.trim()) {
+                    // Show loading state
+                    showState('loading');
+                    
+                    // Simulate API call
+                    setTimeout(() => {
+                        showState('results');
+                        // TODO: Update results with real data
+                    }, 1500);
+                } else {
+                    showState('empty');
+                }
+            });
+
+            // Real-time search (optional)
+            let searchTimeout;
+            function handleRealTimeSearch() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    const dramaTitle = document.getElementById('drama-title').value;
+                    const menuName = document.getElementById('menu-name').value;
+                    
+                    if (dramaTitle.trim() && menuName.trim()) {
+                        // TODO: Implement real-time search
+                        console.log('Real-time search:', { dramaTitle, menuName });
+                    }
+                }, 300);
+            }
+
+            // Add event listeners for real-time search
+            document.getElementById('drama-title').addEventListener('input', handleRealTimeSearch);
+            document.getElementById('menu-name').addEventListener('input', handleRealTimeSearch);
+
+            // Initialize with empty state
+            showState('empty');
+        })();
+    </script>
+</body>
+</html>

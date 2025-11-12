@@ -1,0 +1,534 @@
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>한국드라마와 함께하는 한국문화체험</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'korean-red': '#D73527',
+                        'korean-blue': '#2E5984',
+                        'korean-gold': '#F4A261',
+                        'korean-dark': '#2D3748'
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-tv text-korean-red text-2xl"></i>
+                    <span class="text-xl font-bold text-korean-dark">한드문화</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <!-- @STATE: isLoggedIn:boolean = false -->
+                    <div id="auth-section">
+                        <!-- Not logged in state -->
+                        <button id="login-btn" class="bg-korean-red text-white px-4 py-2 rounded-lg font-medium hover:bg-red-700 transition-colors">
+                            <i class="fas fa-sign-in-alt mr-2"></i>로그인
+                        </button>
+                        <!-- Logged in state (hidden by default) -->
+                        <div id="user-menu" class="hidden flex items-center space-x-3">
+                            <img src="https://images.unsplash.com/photo-1494790108755-2616b612b786?ixlib=rb-4.0.3&auto=format&fit=crop&w=40&h=40" 
+                                 alt="Profile" class="w-8 h-8 rounded-full object-cover" data-mock="true" data-bind="user.profileImage">
+                            <span class="text-korean-dark font-medium" data-bind="user.name" data-mock="true">김한국</span>
+                            <button class="text-gray-500 hover:text-korean-red">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative h-96 bg-gradient-to-r from-korean-blue to-korean-red overflow-hidden">
+        <!-- Traditional Korean architecture background -->
+        <div class="absolute inset-0 bg-cover bg-center bg-no-repeat" 
+             style="background-image: url('https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=600');">
+        </div>
+        <div class="absolute inset-0 bg-black bg-opacity-40"></div>
+        <div class="relative z-10 h-full flex items-center justify-center text-center px-4">
+            <div class="max-w-4xl mx-auto">
+                <h1 class="text-4xl md:text-6xl font-bold text-white mb-4">
+                    한국드라마와 함께하는
+                    <br class="hidden sm:block">
+                    <span class="text-korean-gold">한국문화체험</span>
+                </h1>
+                <p class="text-xl md:text-2xl text-gray-200 font-light">
+                    드라마 속 음식과 문화를 직접 체험해보세요
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <!-- Input Form Section -->
+        <section class="mb-16">
+            <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-korean-dark mb-2">문화 체험 시작하기</h2>
+                    <p class="text-gray-600">좋아하는 드라마와 메뉴를 입력해주세요</p>
+                </div>
+                
+                <form class="max-w-2xl mx-auto space-y-6" data-implementation="Form should handle drama and menu input">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-korean-dark mb-2">
+                                <i class="fas fa-tv mr-2 text-korean-red"></i>드라마 제목
+                            </label>
+                            <input type="text" 
+                                   placeholder="예: 사랑의 불시착" 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-korean-red focus:border-transparent transition-all"
+                                   data-bind="dramaTitle" data-mock="true">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-korean-dark mb-2">
+                                <i class="fas fa-utensils mr-2 text-korean-red"></i>메뉴
+                            </label>
+                            <input type="text" 
+                                   placeholder="예: 김치찌개" 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-korean-red focus:border-transparent transition-all"
+                                   data-bind="menuName" data-mock="true">
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="grid md:grid-cols-3 gap-4 pt-6">
+                        <button type="button" 
+                                class="bg-korean-red text-white py-4 px-6 rounded-xl font-semibold hover:bg-red-700 transform hover:scale-105 transition-all duration-200 shadow-lg"
+                                data-event="click:navigateToRecipe">
+                            <i class="fas fa-book-open mr-2"></i>
+                            레시피 찾기
+                        </button>
+                        <button type="button" 
+                                class="bg-korean-blue text-white py-4 px-6 rounded-xl font-semibold hover:bg-blue-700 transform hover:scale-105 transition-all duration-200 shadow-lg"
+                                data-event="click:navigateToExpressions">
+                            <i class="fas fa-language mr-2"></i>
+                            한글 표현
+                        </button>
+                        <button type="button" 
+                                class="bg-korean-gold text-white py-4 px-6 rounded-xl font-semibold hover:bg-yellow-600 transform hover:scale-105 transition-all duration-200 shadow-lg"
+                                data-event="click:navigateToTravel">
+                            <i class="fas fa-map-marker-alt mr-2"></i>
+                            여행지 추천
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Community Boards Section (Shown when logged in) -->
+        <section id="community-section" class="hidden">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-korean-dark mb-2">커뮤니티</h2>
+                <p class="text-gray-600">다른 사용자들과 한국 문화를 공유해보세요</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Recipe Board -->
+                <!-- @COMPONENT: CommunityBoard [type="recipe", title="레시피 게시판"] -->
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100">
+                    <div class="bg-korean-red text-white p-6">
+                        <h3 class="text-xl font-bold flex items-center">
+                            <i class="fas fa-book-open mr-3"></i>레시피 게시판
+                        </h3>
+                        <p class="text-red-100 mt-2">맛있는 한국 요리 레시피를 공유하세요</p>
+                    </div>
+                    <div class="p-6">
+                        <button class="w-full bg-red-50 text-korean-red py-3 px-4 rounded-lg font-medium hover:bg-red-100 transition-colors mb-4"
+                                data-event="click:openWriteModal" data-implementation="Opens recipe writing modal">
+                            <i class="fas fa-plus mr-2"></i>레시피 작성하기
+                        </button>
+                        
+                        <!-- Recent Posts -->
+                        <!-- @MAP: recipePosts.slice(0,3).map(post => ( -->
+                        <div class="space-y-4" data-mock="true">
+                            <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer">
+                                <h4 class="font-semibold text-korean-dark line-clamp-2" data-bind="post.title">김치찌개 황금 레시피</h4>
+                                <p class="text-sm text-gray-600 mt-1" data-bind="post.author">작성자: 김요리</p>
+                                <div class="flex justify-between items-center mt-3 text-xs text-gray-500">
+                                    <span data-bind="post.date">2024-01-15</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span><i class="fas fa-heart mr-1"></i><span data-bind="post.likes">12</span></span>
+                                        <span><i class="fas fa-comment mr-1"></i><span data-bind="post.comments">5</span></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer">
+                                <h4 class="font-semibold text-korean-dark line-clamp-2" data-bind="post.title">불고기 쉽게 만들기</h4>
+                                <p class="text-sm text-gray-600 mt-1" data-bind="post.author">작성자: 박요리사</p>
+                                <div class="flex justify-between items-center mt-3 text-xs text-gray-500">
+                                    <span data-bind="post.date">2024-01-14</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span><i class="fas fa-heart mr-1"></i><span data-bind="post.likes">8</span></span>
+                                        <span><i class="fas fa-comment mr-1"></i><span data-bind="post.comments">3</span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                        
+                        <button class="w-full mt-4 text-korean-red font-medium hover:underline" 
+                                data-event="click:viewAllRecipes">
+                            모든 레시피 보기 →
+                        </button>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: CommunityBoard -->
+
+                <!-- Korean Expressions Board -->
+                <!-- @COMPONENT: CommunityBoard [type="expressions", title="한글표현 게시판"] -->
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100">
+                    <div class="bg-korean-blue text-white p-6">
+                        <h3 class="text-xl font-bold flex items-center">
+                            <i class="fas fa-language mr-3"></i>한글표현 게시판
+                        </h3>
+                        <p class="text-blue-100 mt-2">재미있는 한국어 표현을 배워보세요</p>
+                    </div>
+                    <div class="p-6">
+                        <button class="w-full bg-blue-50 text-korean-blue py-3 px-4 rounded-lg font-medium hover:bg-blue-100 transition-colors mb-4"
+                                data-event="click:openWriteModal" data-implementation="Opens expression writing modal">
+                            <i class="fas fa-plus mr-2"></i>표현 공유하기
+                        </button>
+                        
+                        <!-- Recent Posts -->
+                        <div class="space-y-4" data-mock="true">
+                            <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer">
+                                <h4 class="font-semibold text-korean-dark line-clamp-2" data-bind="post.title">"대박"의 다양한 사용법</h4>
+                                <p class="text-sm text-gray-600 mt-1" data-bind="post.author">작성자: 한국어선생님</p>
+                                <div class="flex justify-between items-center mt-3 text-xs text-gray-500">
+                                    <span data-bind="post.date">2024-01-15</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span><i class="fas fa-heart mr-1"></i><span data-bind="post.likes">15</span></span>
+                                        <span><i class="fas fa-comment mr-1"></i><span data-bind="post.comments">7</span></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer">
+                                <h4 class="font-semibold text-korean-dark line-clamp-2" data-bind="post.title">드라마에서 자주 나오는 존댓말</h4>
+                                <p class="text-sm text-gray-600 mt-1" data-bind="post.author">작성자: 언어학습자</p>
+                                <div class="flex justify-between items-center mt-3 text-xs text-gray-500">
+                                    <span data-bind="post.date">2024-01-13</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span><i class="fas fa-heart mr-1"></i><span data-bind="post.likes">9</span></span>
+                                        <span><i class="fas fa-comment mr-1"></i><span data-bind="post.comments">4</span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button class="w-full mt-4 text-korean-blue font-medium hover:underline" 
+                                data-event="click:viewAllExpressions">
+                            모든 표현 보기 →
+                        </button>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: CommunityBoard -->
+
+                <!-- Travel Board -->
+                <!-- @COMPONENT: CommunityBoard [type="travel", title="여행지 게시판"] -->
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100">
+                    <div class="bg-korean-gold text-white p-6">
+                        <h3 class="text-xl font-bold flex items-center">
+                            <i class="fas fa-map-marker-alt mr-3"></i>여행지 게시판
+                        </h3>
+                        <p class="text-yellow-100 mt-2">한국의 아름다운 여행지를 추천해주세요</p>
+                    </div>
+                    <div class="p-6">
+                        <button class="w-full bg-yellow-50 text-korean-gold py-3 px-4 rounded-lg font-medium hover:bg-yellow-100 transition-colors mb-4"
+                                data-event="click:openWriteModal" data-implementation="Opens travel writing modal">
+                            <i class="fas fa-plus mr-2"></i>여행기 작성하기
+                        </button>
+                        
+                        <!-- Recent Posts -->
+                        <div class="space-y-4" data-mock="true">
+                            <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer">
+                                <h4 class="font-semibold text-korean-dark line-clamp-2" data-bind="post.title">경복궁에서의 한복 체험</h4>
+                                <p class="text-sm text-gray-600 mt-1" data-bind="post.author">작성자: 여행러버</p>
+                                <div class="flex justify-between items-center mt-3 text-xs text-gray-500">
+                                    <span data-bind="post.date">2024-01-14</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span><i class="fas fa-heart mr-1"></i><span data-bind="post.likes">18</span></span>
+                                        <span><i class="fas fa-comment mr-1"></i><span data-bind="post.comments">6</span></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer">
+                                <h4 class="font-semibold text-korean-dark line-clamp-2" data-bind="post.title">제주도 드라마 촬영지 투어</h4>
+                                <p class="text-sm text-gray-600 mt-1" data-bind="post.author">작성자: 제주도민</p>
+                                <div class="flex justify-between items-center mt-3 text-xs text-gray-500">
+                                    <span data-bind="post.date">2024-01-12</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span><i class="fas fa-heart mr-1"></i><span data-bind="post.likes">22</span></span>
+                                        <span><i class="fas fa-comment mr-1"></i><span data-bind="post.comments">9</span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button class="w-full mt-4 text-korean-gold font-medium hover:underline" 
+                                data-event="click:viewAllTravel">
+                            모든 여행지 보기 →
+                        </button>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: CommunityBoard -->
+            </div>
+        </section>
+
+        <!-- Cultural Features Section -->
+        <section class="mt-16">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-korean-dark mb-2">한국 문화 체험</h2>
+                <p class="text-gray-600">드라마를 통해 한국의 다양한 문화를 경험해보세요</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Korean traditional architecture feature card -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-xl transition-shadow">
+                    <div class="h-48 bg-cover bg-center" 
+                         style="background-image: url('https://images.unsplash.com/photo-1568322445389-f64ac2515020?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200');">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-semibold text-korean-dark mb-2">전통 건축</h3>
+                        <p class="text-gray-600 text-sm">한옥의 아름다움과 드라마 속 전통 건축물을 탐험해보세요</p>
+                    </div>
+                </div>
+
+                <!-- Korean cultural heritage feature card -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-xl transition-shadow">
+                    <div class="h-48 bg-cover bg-center" 
+                         style="background-image: url('https://pixabay.com/get/g3f8c2ae22648fd404e7e59f4d43c7603befa8527b9a7fd5a8f922716fb8ce5cf7855e4fac3ef8fa27a4fb0d7e181a4fc491b5d3ed2f544fb551706bf0c7a761a_1280.jpg');">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-semibold text-korean-dark mb-2">문화유산</h3>
+                        <p class="text-gray-600 text-sm">유네스코 세계문화유산과 한국의 전통 문화를 만나보세요</p>
+                    </div>
+                </div>
+
+                <!-- Korean hanbok culture feature card -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-xl transition-shadow">
+                    <div class="h-48 bg-cover bg-center" 
+                         style="background-image: url('https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200');">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-semibold text-korean-dark mb-2">한복 문화</h3>
+                        <p class="text-gray-600 text-sm">드라마 속 아름다운 한복과 전통 의상의 의미를 알아보세요</p>
+                    </div>
+                </div>
+
+                <!-- Korean drama filming location feature card -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-xl transition-shadow">
+                    <div class="h-48 bg-cover bg-center" 
+                         style="background-image: url('https://images.unsplash.com/photo-1517154421773-0529f29ea451?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200');">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-semibold text-korean-dark mb-2">촬영지</h3>
+                        <p class="text-gray-600 text-sm">인기 드라마의 촬영지를 직접 방문해보세요</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-korean-dark text-white mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div class="col-span-2">
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-tv text-korean-red text-2xl"></i>
+                        <span class="text-xl font-bold">한드문화</span>
+                    </div>
+                    <p class="text-gray-300 mb-4">
+                        한국 드라마와 함께하는 문화 체험 플랫폼으로, 요리부터 언어, 여행까지 
+                        한국 문화의 모든 것을 경험할 수 있습니다.
+                    </p>
+                    <div class="flex space-x-4">
+                        <i class="fab fa-facebook text-xl hover:text-korean-red cursor-pointer"></i>
+                        <i class="fab fa-instagram text-xl hover:text-korean-red cursor-pointer"></i>
+                        <i class="fab fa-youtube text-xl hover:text-korean-red cursor-pointer"></i>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">문화 체험</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-white">레시피</a></li>
+                        <li><a href="#" class="hover:text-white">한글 표현</a></li>
+                        <li><a href="#" class="hover:text-white">여행지</a></li>
+                        <li><a href="#" class="hover:text-white">드라마 정보</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">고객 지원</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-white">자주 묻는 질문</a></li>
+                        <li><a href="#" class="hover:text-white">문의하기</a></li>
+                        <li><a href="#" class="hover:text-white">개인정보처리방침</a></li>
+                        <li><a href="#" class="hover:text-white">이용약관</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 한드문화. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <!-- @COMPONENT: LoginModal [isOpen:boolean] -->
+    <div id="login-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8">
+            <div class="text-center mb-6">
+                <h3 class="text-2xl font-bold text-korean-dark mb-2">로그인</h3>
+                <p class="text-gray-600">한국 문화 체험을 시작해보세요</p>
+            </div>
+            
+            <!-- Social Login Buttons -->
+            <div class="space-y-3">
+                <button class="w-full bg-korean-red text-white py-3 px-4 rounded-lg font-medium hover:bg-red-700 transition-colors"
+                        data-implementation="Implement social login with Replit Auth">
+                    <i class="fab fa-google mr-2"></i>Google로 계속하기
+                </button>
+                <button class="w-full bg-korean-blue text-white py-3 px-4 rounded-lg font-medium hover:bg-blue-700 transition-colors"
+                        data-implementation="Implement social login with Replit Auth">
+                    <i class="fab fa-facebook mr-2"></i>Facebook으로 계속하기
+                </button>
+                <button class="w-full bg-gray-800 text-white py-3 px-4 rounded-lg font-medium hover:bg-gray-900 transition-colors"
+                        data-implementation="Implement social login with Replit Auth">
+                    <i class="fab fa-github mr-2"></i>GitHub으로 계속하기
+                </button>
+            </div>
+
+            <div class="mt-6 text-center">
+                <button id="close-modal" class="text-gray-500 hover:text-korean-red transition-colors">
+                    닫기
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: LoginModal -->
+
+    <!-- Post Writing Modal -->
+    <!-- @COMPONENT: PostWritingModal [type:string, isOpen:boolean] -->
+    <div id="post-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-korean-dark" data-bind="modalTitle">글 작성하기</h3>
+                    <button id="close-post-modal" class="text-gray-500 hover:text-korean-red transition-colors">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <form class="space-y-6" data-implementation="Handle post creation with PostgreSQL">
+                    <div>
+                        <label class="block text-sm font-medium text-korean-dark mb-2">제목</label>
+                        <input type="text" 
+                               placeholder="글 제목을 입력하세요" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-korean-red focus:border-transparent">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-korean-dark mb-2">내용</label>
+                        <textarea rows="8" 
+                                  placeholder="내용을 입력하세요" 
+                                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-korean-red focus:border-transparent resize-none"></textarea>
+                    </div>
+                    
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" 
+                                class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                            취소
+                        </button>
+                        <button type="submit" 
+                                class="px-6 py-3 bg-korean-red text-white rounded-lg hover:bg-red-700 transition-colors">
+                            작성하기
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: PostWritingModal -->
+
+    <script>
+        (function() {
+            // TODO: Implement proper authentication with Replit Auth
+            // TODO: Implement PostgreSQL database operations for posts
+            // TODO: Implement real-time updates for community boards
+
+            // Modal functionality
+            const loginBtn = document.getElementById('login-btn');
+            const loginModal = document.getElementById('login-modal');
+            const closeModal = document.getElementById('close-modal');
+            const postModal = document.getElementById('post-modal');
+            const closePostModal = document.getElementById('close-post-modal');
+            const authSection = document.getElementById('auth-section');
+            const userMenu = document.getElementById('user-menu');
+            const communitySection = document.getElementById('community-section');
+
+            // Login modal events
+            loginBtn.addEventListener('click', () => {
+                loginModal.classList.remove('hidden');
+            });
+
+            closeModal.addEventListener('click', () => {
+                loginModal.classList.add('hidden');
+            });
+
+            // Post modal events
+            const writeButtons = document.querySelectorAll('[data-event*="openWriteModal"]');
+            writeButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    postModal.classList.remove('hidden');
+                });
+            });
+
+            closePostModal.addEventListener('click', () => {
+                postModal.classList.add('hidden');
+            });
+
+            // Close modals when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target === loginModal) {
+                    loginModal.classList.add('hidden');
+                }
+                if (e.target === postModal) {
+                    postModal.classList.add('hidden');
+                }
+            });
+
+            // Simulate login success (for demo purposes)
+            window.simulateLogin = function() {
+                loginBtn.classList.add('hidden');
+                userMenu.classList.remove('hidden');
+                communitySection.classList.remove('hidden');
+                loginModal.classList.add('hidden');
+            };
+
+            // Add demo login after 3 seconds (remove in production)
+            setTimeout(() => {
+                // Uncomment the line below to auto-show community features
+                // simulateLogin();
+            }, 3000);
+        })();
+    </script>
+</body>
+</html>

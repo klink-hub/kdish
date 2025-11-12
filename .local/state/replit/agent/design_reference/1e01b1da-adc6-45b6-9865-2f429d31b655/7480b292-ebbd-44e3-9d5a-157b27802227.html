@@ -1,0 +1,492 @@
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>한국드라마와 함께하는 한국문화체험 | Korean Drama Cultural Experience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        korean: {
+                            red: '#DC2626',
+                            charcoal: '#1F2937',
+                            cream: '#FEF7ED'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-white font-sans">
+    <!-- Navigation Header -->
+    <nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-tv text-korean-red text-2xl mr-3"></i>
+                    <h1 class="text-xl font-bold text-korean-charcoal">
+                        <span data-bind="app.title">한국드라마와 함께하는 한국문화체험</span>
+                    </h1>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- Language Switcher -->
+                    <div class="relative" data-implementation="Language dropdown component">
+                        <button id="languageDropdown" class="flex items-center space-x-2 px-3 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 transition-colors">
+                            <i class="fas fa-globe text-gray-600"></i>
+                            <span class="text-sm font-medium text-gray-700" data-bind="currentLanguage">한국어</span>
+                            <i class="fas fa-chevron-down text-xs text-gray-500"></i>
+                        </button>
+                        <div id="languageMenu" class="absolute right-0 mt-2 w-32 bg-white rounded-lg shadow-lg border border-gray-200 hidden z-10">
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-t-lg" data-lang="ko">
+                                <i class="fas fa-check text-korean-red mr-2 opacity-100"></i>한국어
+                            </a>
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-b-lg" data-lang="en">
+                                <i class="fas fa-check text-korean-red mr-2 opacity-0"></i>English
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Login Button -->
+                    <button id="loginBtn" class="bg-korean-red text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors font-medium">
+                        <i class="fas fa-user mr-2"></i>
+                        <span data-bind="nav.login">로그인</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative h-96 overflow-hidden">
+        <!-- Traditional Korean palace architecture with cherry blossoms -->
+        <div class="absolute inset-0 bg-cover bg-center bg-no-repeat" style="background-image: url('https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1920&h=800');"></div>
+        <div class="absolute inset-0 bg-black bg-opacity-40"></div>
+        <div class="relative z-10 flex items-center justify-center h-full">
+            <div class="text-center text-white px-4">
+                <h2 class="text-4xl md:text-6xl font-bold mb-4" data-bind="hero.title">
+                    한국드라마와 함께하는<br>한국문화체험
+                </h2>
+                <p class="text-lg md:text-xl mb-8 max-w-2xl mx-auto" data-bind="hero.subtitle">
+                    좋아하는 드라마 속 음식과 함께 한국어와 여행지를 알아보세요
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <!-- Input Form Section -->
+        <section class="bg-white rounded-2xl shadow-lg p-8 mb-12 border border-gray-100">
+            <div class="max-w-2xl mx-auto">
+                <h3 class="text-2xl font-bold text-korean-charcoal mb-6 text-center" data-bind="form.title">
+                    드라마와 메뉴를 입력해주세요
+                </h3>
+                
+                <form class="space-y-6" data-implementation="Form submission handler">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2" data-bind="form.dramaLabel">
+                            드라마 제목
+                        </label>
+                        <input type="text" 
+                               placeholder="예: 사랑의 불시착" 
+                               data-bind="form.dramaPlaceholder"
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-korean-red focus:border-korean-red transition-colors">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2" data-bind="form.menuLabel">
+                            메뉴 이름
+                        </label>
+                        <input type="text" 
+                               placeholder="예: 김치찌개" 
+                               data-bind="form.menuPlaceholder"
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-korean-red focus:border-korean-red transition-colors">
+                    </div>
+                    
+                    <button type="submit" 
+                            class="w-full bg-korean-red text-white py-3 px-6 rounded-lg hover:bg-red-700 transition-colors font-semibold">
+                        <i class="fas fa-search mr-2"></i>
+                        <span data-bind="form.searchButton">검색하기</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Action Cards Section -->
+        <section class="grid md:grid-cols-3 gap-8 mb-12">
+            <!-- Recipe Card -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-xl transition-shadow cursor-pointer">
+                <!-- Korean traditional food spread with banchan -->
+                <img src="https://images.unsplash.com/photo-1498654896293-37aacf113fd9?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=300" 
+                     alt="Traditional Korean meal with various banchan" 
+                     class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <div class="flex items-center mb-3">
+                        <i class="fas fa-utensils text-korean-red text-xl mr-3"></i>
+                        <h4 class="text-xl font-bold text-korean-charcoal" data-bind="cards.recipe.title">레시피</h4>
+                    </div>
+                    <p class="text-gray-600 mb-4" data-bind="cards.recipe.description">
+                        드라마 속 음식의 정통 한국 레시피를 알아보세요
+                    </p>
+                    <button class="bg-korean-red text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors font-medium w-full">
+                        <span data-bind="cards.recipe.button">레시피 보기</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Korean Expressions Card -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-xl transition-shadow cursor-pointer">
+                <!-- Korean calligraphy and traditional writing -->
+                <img src="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=300" 
+                     alt="Korean calligraphy and traditional writing" 
+                     class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <div class="flex items-center mb-3">
+                        <i class="fas fa-comment-dots text-korean-red text-xl mr-3"></i>
+                        <h4 class="text-xl font-bold text-korean-charcoal" data-bind="cards.expressions.title">한글 표현</h4>
+                    </div>
+                    <p class="text-gray-600 mb-4" data-bind="cards.expressions.description">
+                        음식과 관련된 유용한 한국어 표현을 배워보세요
+                    </p>
+                    <button class="bg-korean-red text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors font-medium w-full">
+                        <span data-bind="cards.expressions.button">표현 보기</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Travel Destinations Card -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-xl transition-shadow cursor-pointer">
+                <!-- Beautiful Korean landscape with traditional buildings -->
+                <img src="https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=300" 
+                     alt="Korean traditional village with hanbok-wearing people" 
+                     class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <div class="flex items-center mb-3">
+                        <i class="fas fa-map-marked-alt text-korean-red text-xl mr-3"></i>
+                        <h4 class="text-xl font-bold text-korean-charcoal" data-bind="cards.travel.title">여행지</h4>
+                    </div>
+                    <p class="text-gray-600 mb-4" data-bind="cards.travel.description">
+                        드라마 촬영지와 관련 문화 체험지를 추천받아보세요
+                    </p>
+                    <button class="bg-korean-red text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors font-medium w-full">
+                        <span data-bind="cards.travel.button">여행지 보기</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bulletin Boards Section (Post-Login) -->
+        <section id="bulletinBoards" class="hidden">
+            <h3 class="text-3xl font-bold text-korean-charcoal mb-8 text-center" data-bind="boards.title">
+                커뮤니티 게시판
+            </h3>
+            
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Recipe Board -->
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-100">
+                    <div class="bg-korean-cream p-6 rounded-t-2xl">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xl font-bold text-korean-charcoal flex items-center">
+                                <i class="fas fa-utensils text-korean-red mr-3"></i>
+                                <span data-bind="boards.recipe.title">레시피 게시판</span>
+                            </h4>
+                            <button class="bg-korean-red text-white px-3 py-1 rounded-lg text-sm hover:bg-red-700 transition-colors">
+                                <i class="fas fa-plus mr-1"></i>
+                                <span data-bind="boards.writePost">글쓰기</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <!-- @MAP: recipePosts.map(post => ( -->
+                        <div class="space-y-4" data-mock="true">
+                            <div class="border-b border-gray-200 pb-4">
+                                <h5 class="font-semibold text-korean-charcoal mb-1">김치찌개 맛있게 끓이는 법</h5>
+                                <p class="text-sm text-gray-600 mb-2">사랑의 불시착에서 나온 그 김치찌개...</p>
+                                <div class="flex items-center justify-between text-xs text-gray-500">
+                                    <span>작성자: 한국요리러버</span>
+                                    <span>댓글 12</span>
+                                </div>
+                            </div>
+                            <div class="border-b border-gray-200 pb-4">
+                                <h5 class="font-semibold text-korean-charcoal mb-1">불고기 양념 황금 레시피</h5>
+                                <p class="text-sm text-gray-600 mb-2">태양의 후예에서 유시진이 만든...</p>
+                                <div class="flex items-center justify-between text-xs text-gray-500">
+                                    <span>작성자: 드라마푸드</span>
+                                    <span>댓글 8</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+
+                <!-- Korean Expressions Board -->
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-100">
+                    <div class="bg-korean-cream p-6 rounded-t-2xl">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xl font-bold text-korean-charcoal flex items-center">
+                                <i class="fas fa-comment-dots text-korean-red mr-3"></i>
+                                <span data-bind="boards.expressions.title">한글 표현 게시판</span>
+                            </h4>
+                            <button class="bg-korean-red text-white px-3 py-1 rounded-lg text-sm hover:bg-red-700 transition-colors">
+                                <i class="fas fa-plus mr-1"></i>
+                                <span data-bind="boards.writePost">글쓰기</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-4" data-mock="true">
+                            <div class="border-b border-gray-200 pb-4">
+                                <h5 class="font-semibold text-korean-charcoal mb-1">음식점에서 쓰는 표현 모음</h5>
+                                <p class="text-sm text-gray-600 mb-2">"맛있게 드세요" 외에 더 알아보기...</p>
+                                <div class="flex items-center justify-between text-xs text-gray-500">
+                                    <span>작성자: 한국어선생님</span>
+                                    <span>댓글 15</span>
+                                </div>
+                            </div>
+                            <div class="border-b border-gray-200 pb-4">
+                                <h5 class="font-semibold text-korean-charcoal mb-1">드라마 속 음식 관련 대사</h5>
+                                <p class="text-sm text-gray-600 mb-2">도깨비에서 나온 "맛있다" 표현들...</p>
+                                <div class="flex items-center justify-between text-xs text-gray-500">
+                                    <span>작성자: 드라마덕후</span>
+                                    <span>댓글 22</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Travel Destinations Board -->
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-100">
+                    <div class="bg-korean-cream p-6 rounded-t-2xl">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xl font-bold text-korean-charcoal flex items-center">
+                                <i class="fas fa-map-marked-alt text-korean-red mr-3"></i>
+                                <span data-bind="boards.travel.title">여행지 게시판</span>
+                            </h4>
+                            <button class="bg-korean-red text-white px-3 py-1 rounded-lg text-sm hover:bg-red-700 transition-colors">
+                                <i class="fas fa-plus mr-1"></i>
+                                <span data-bind="boards.writePost">글쓰기</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-4" data-mock="true">
+                            <div class="border-b border-gray-200 pb-4">
+                                <h5 class="font-semibold text-korean-charcoal mb-1">제주도 드라마 촬영지 투어</h5>
+                                <p class="text-sm text-gray-600 mb-2">시크릿 가든 촬영지를 직접 다녀왔어요...</p>
+                                <div class="flex items-center justify-between text-xs text-gray-500">
+                                    <span>작성자: 제주여행러</span>
+                                    <span>댓글 31</span>
+                                </div>
+                            </div>
+                            <div class="border-b border-gray-200 pb-4">
+                                <h5 class="font-semibold text-korean-charcoal mb-1">경복궁 한복 체험 후기</h5>
+                                <p class="text-sm text-gray-600 mb-2">궁 드라마 보고 직접 체험해봤습니다...</p>
+                                <div class="flex items-center justify-between text-xs text-gray-500">
+                                    <span>작성자: 한복체험러</span>
+                                    <span>댓글 18</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-korean-charcoal text-white py-12 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-3 gap-8">
+                <div>
+                    <h5 class="text-lg font-bold mb-4" data-bind="footer.about">서비스 소개</h5>
+                    <p class="text-gray-300" data-bind="footer.description">
+                        한국 드라마를 통해 한국 문화를 체험하고 한국어를 배워보세요.
+                    </p>
+                </div>
+                <div>
+                    <h5 class="text-lg font-bold mb-4" data-bind="footer.contact">연락처</h5>
+                    <p class="text-gray-300">support@kdrama-culture.com</p>
+                </div>
+                <div>
+                    <h5 class="text-lg font-bold mb-4" data-bind="footer.social">소셜 미디어</h5>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-300 hover:text-white transition-colors">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="text-gray-300 hover:text-white transition-colors">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-300 hover:text-white transition-colors">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4">
+            <div class="text-center mb-6">
+                <h3 class="text-2xl font-bold text-korean-charcoal" data-bind="login.title">로그인</h3>
+                <p class="text-gray-600 mt-2" data-bind="login.subtitle">커뮤니티에 참여하세요</p>
+            </div>
+            
+            <!-- Social Login Buttons -->
+            <div class="space-y-3">
+                <button class="w-full bg-white border border-gray-300 text-gray-700 py-3 px-4 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center">
+                    <i class="fab fa-google text-lg mr-3"></i>
+                    <span data-bind="login.google">Google로 계속하기</span>
+                </button>
+                <button class="w-full bg-yellow-400 text-korean-charcoal py-3 px-4 rounded-lg hover:bg-yellow-500 transition-colors flex items-center justify-center font-semibold">
+                    <i class="fas fa-comment text-lg mr-3"></i>
+                    <span data-bind="login.kakao">카카오로 계속하기</span>
+                </button>
+            </div>
+            
+            <button id="closeLoginModal" class="w-full mt-6 text-gray-500 hover:text-gray-700 transition-colors">
+                <span data-bind="login.close">닫기</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // Language switcher functionality
+            const languageDropdown = document.getElementById('languageDropdown');
+            const languageMenu = document.getElementById('languageMenu');
+            const loginBtn = document.getElementById('loginBtn');
+            const loginModal = document.getElementById('loginModal');
+            const closeLoginModal = document.getElementById('closeLoginModal');
+
+            // Language translations
+            const translations = {
+                ko: {
+                    'app.title': '한국드라마와 함께하는 한국문화체험',
+                    'currentLanguage': '한국어',
+                    'nav.login': '로그인',
+                    'hero.title': '한국드라마와 함께하는<br>한국문화체험',
+                    'hero.subtitle': '좋아하는 드라마 속 음식과 함께 한국어와 여행지를 알아보세요',
+                    'form.title': '드라마와 메뉴를 입력해주세요',
+                    'form.dramaLabel': '드라마 제목',
+                    'form.menuLabel': '메뉴 이름',
+                    'form.searchButton': '검색하기',
+                    'cards.recipe.title': '레시피',
+                    'cards.recipe.description': '드라마 속 음식의 정통 한국 레시피를 알아보세요',
+                    'cards.recipe.button': '레시피 보기',
+                    'cards.expressions.title': '한글 표현',
+                    'cards.expressions.description': '음식과 관련된 유용한 한국어 표현을 배워보세요',
+                    'cards.expressions.button': '표현 보기',
+                    'cards.travel.title': '여행지',
+                    'cards.travel.description': '드라마 촬영지와 관련 문화 체험지를 추천받아보세요',
+                    'cards.travel.button': '여행지 보기'
+                },
+                en: {
+                    'app.title': 'Korean Cultural Experience with K-Dramas',
+                    'currentLanguage': 'English',
+                    'nav.login': 'Login',
+                    'hero.title': 'Korean Cultural Experience<br>with K-Dramas',
+                    'hero.subtitle': 'Discover Korean language and travel destinations through your favorite drama foods',
+                    'form.title': 'Enter Drama Title and Menu',
+                    'form.dramaLabel': 'Drama Title',
+                    'form.menuLabel': 'Menu Name',
+                    'form.searchButton': 'Search',
+                    'cards.recipe.title': 'Recipes',
+                    'cards.recipe.description': 'Learn authentic Korean recipes from your favorite dramas',
+                    'cards.recipe.button': 'View Recipes',
+                    'cards.expressions.title': 'Korean Expressions',
+                    'cards.expressions.description': 'Learn useful Korean expressions related to food',
+                    'cards.expressions.button': 'View Expressions',
+                    'cards.travel.title': 'Travel Destinations',
+                    'cards.travel.description': 'Get recommendations for drama filming locations and cultural sites',
+                    'cards.travel.button': 'View Destinations'
+                }
+            };
+
+            // Toggle language dropdown
+            languageDropdown.addEventListener('click', (e) => {
+                e.stopPropagation();
+                languageMenu.classList.toggle('hidden');
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', () => {
+                languageMenu.classList.add('hidden');
+            });
+
+            // Language selection
+            languageMenu.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (e.target.dataset.lang) {
+                    const lang = e.target.dataset.lang;
+                    updateLanguage(lang);
+                    languageMenu.classList.add('hidden');
+                }
+            });
+
+            // Update language function
+            function updateLanguage(lang) {
+                const currentLangText = translations[lang]['currentLanguage'];
+                document.querySelector('[data-bind="currentLanguage"]').textContent = currentLangText;
+                
+                // Update all text elements
+                Object.keys(translations[lang]).forEach(key => {
+                    const elements = document.querySelectorAll(`[data-bind="${key}"]`);
+                    elements.forEach(el => {
+                        if (key.includes('.title') && key === 'hero.title') {
+                            el.innerHTML = translations[lang][key];
+                        } else {
+                            el.textContent = translations[lang][key];
+                        }
+                    });
+                });
+
+                // Update check marks in dropdown
+                document.querySelectorAll('#languageMenu i.fas.fa-check').forEach(check => {
+                    check.classList.add('opacity-0');
+                });
+                const selectedCheck = document.querySelector(`#languageMenu [data-lang="${lang}"] i.fas.fa-check`);
+                if (selectedCheck) {
+                    selectedCheck.classList.remove('opacity-0');
+                }
+
+                // Save to localStorage
+                // TODO: Implement localStorage.setItem('language', lang);
+            }
+
+            // Login modal functionality
+            loginBtn.addEventListener('click', () => {
+                loginModal.classList.remove('hidden');
+            });
+
+            closeLoginModal.addEventListener('click', () => {
+                loginModal.classList.add('hidden');
+            });
+
+            // Close modal when clicking outside
+            loginModal.addEventListener('click', (e) => {
+                if (e.target === loginModal) {
+                    loginModal.classList.add('hidden');
+                }
+            });
+
+            // TODO: Implement authentication logic
+            // TODO: Show bulletin boards after successful login
+            // TODO: Implement CRUD operations for bulletin boards
+            // TODO: Implement real-time language switching for dynamic content
+        })();
+    </script>
+</body>
+</html>
